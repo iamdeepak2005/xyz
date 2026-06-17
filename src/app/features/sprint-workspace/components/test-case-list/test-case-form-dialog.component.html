@@ -4,13 +4,19 @@
     <form [formGroup]="tcForm" class="form-container">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Feature</mat-label>
-        <mat-select formControlName="featureId">
+        <mat-select formControlName="featureId" (selectionChange)="onFeatureChange($event.value)">
           @for (f of featureService.features(); track f.id) {
             <mat-option [value]="f.id">{{ f.name }}</mat-option>
           }
         </mat-select>
         @if (tcForm.get('featureId')?.hasError('required')) { <mat-error>Feature is required</mat-error> }
       </mat-form-field>
+
+      @if (selectedModuleName()) {
+        <div class="module-label">
+          <strong>Module:</strong> {{ selectedModuleName() }}
+        </div>
+      }
 
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Title</mat-label>

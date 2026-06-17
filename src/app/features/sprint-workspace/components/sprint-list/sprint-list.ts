@@ -10,7 +10,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 
 import { SprintService } from '@core/services/sprint.service';
-import { Sprint } from '@core/models';
+import { SprintModuleService } from '@core/services/sprint-module.service';
+import { SprintFeatureService } from '@core/services/sprint-feature.service';
+import { Sprint, CreateSprintModuleDto, CreateSprintFeatureDto } from '@core/models';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header';
 import { SearchInputComponent } from '@shared/components/search-input/search-input';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state';
@@ -43,6 +45,8 @@ import { SprintFormDialogComponent, SprintFormDialogData } from './sprint-form-d
 })
 export class SprintListComponent implements OnInit {
   protected readonly sprintService = inject(SprintService);
+  private readonly sprintModuleService = inject(SprintModuleService);
+  private readonly sprintFeatureService = inject(SprintFeatureService);
   private readonly dialog = inject(MatDialog);
 
   protected displayedColumns: string[] = ['name', 'startDate', 'endDate', 'status', 'actions'];
@@ -79,14 +83,27 @@ export class SprintListComponent implements OnInit {
     const dialogRef = this.dialog.open<SprintFormDialogComponent, SprintFormDialogData, any>(
       SprintFormDialogComponent,
       {
-        width: '500px',
+        width: '550px',
         disableClose: true
       }
     );
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.sprintService.createSprint(result);
+        const moduleIds: number[] = result._moduleIds || [];
+        const featureIds: number[] = result._featureIds || [];
+
+        // Clean up internal keys before sending to API
+        delete result._moduleIds;
+        delete result._featureIds;
+        delete result._initialModuleIds;
+        delete result._initialFeatureIds;
+
+        this.sprintService.createSprint(result, (newSprint) => {
+          if (newSprint) {
+            this.assignModulesAndFeatures(newSprint.id, moduleIds, featureIds);
+          }
+        });
       }
     });
   }
@@ -95,7 +112,7 @@ export class SprintListComponent implements OnInit {
     const dialogRef = this.dialog.open<SprintFormDialogComponent, SprintFormDialogData, any>(
       SprintFormDialogComponent,
       {
-        width: '500px',
+        width: '550px',
         disableClose: true,
         data: { sprint }
       }
@@ -103,7 +120,82 @@ export class SprintListComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.sprintService.updateSprint(sprint.id, result);
+        const newModuleIds: number[] = result._moduleIds || [];
+        const newFeatureIds: number[] = result._featureIds || [];
+        const initialModuleIds: number[] = result._initialModuleIds || [];
+        const initialFeatureIds: number[] = result._initialFeatureIds || [];
+
+        // Clean up internal keys
+        delete result._moduleIds;
+        delete result._featureIds;
+        delete result._initialModuleIds;
+        delete result._initialFeatureIds;
+
+        this.sprintService.updateSprint(sprint.id, result, () => {
+          // Process assignment diffs
+          this.processAssignmentDiffs(
+            sprint.id,
+            initialModuleIds, newModuleIds,
+            initialFeatureIds, newFeatureIds
+          );
+        });
+      }
+    });
+  }
+
+  private assignModulesAndFeatures(sprintId: number, moduleIds: number[], featureIds: number[]): void {
+    // Assign modules
+    moduleIds.forEach(moduleId => {
+      const dto: CreateSprintModuleDto = { sprintId, moduleId };
+      this.sprintModuleService.assign(dto);
+    });
+
+    // Assign features
+    featureIds.forEach(featureId => {
+      const dto: CreateSprintFeatureDto = { sprintId, featureId };
+      this.sprintFeatureService.assign(dto);
+    });
+  }
+
+  private processAssignmentDiffs(
+    sprintId: number,
+    oldModuleIds: number[], newModuleIds: number[],
+    oldFeatureIds: number[], newFeatureIds: number[]
+  ): void {
+    // Modules to add
+    const modulesToAdd = newModuleIds.filter(id => !oldModuleIds.includes(id));
+    // Modules to remove
+    const modulesToRemove = oldModuleIds.filter(id => !newModuleIds.includes(id));
+    // Features to add
+    const featuresToAdd = newFeatureIds.filter(id => !oldFeatureIds.includes(id));
+    // Features to remove
+    const featuresToRemove = oldFeatureIds.filter(id => !newFeatureIds.includes(id));
+
+    // Add new modules
+    modulesToAdd.forEach(moduleId => {
+      this.sprintModuleService.assign({ sprintId, moduleId });
+    });
+
+    // Remove unselected modules
+    const currentSprintModules = this.sprintModuleService.sprintModules();
+    modulesToRemove.forEach(moduleId => {
+      const mapping = currentSprintModules.find(sm => sm.moduleId === moduleId);
+      if (mapping) {
+        this.sprintModuleService.remove(mapping.id);
+      }
+    });
+
+    // Add new features
+    featuresToAdd.forEach(featureId => {
+      this.sprintFeatureService.assign({ sprintId, featureId });
+    });
+
+    // Remove unselected features
+    const currentSprintFeatures = this.sprintFeatureService.sprintFeatures();
+    featuresToRemove.forEach(featureId => {
+      const mapping = currentSprintFeatures.find(sf => sf.featureId === featureId);
+      if (mapping) {
+        this.sprintFeatureService.remove(mapping.id);
       }
     });
   }

@@ -41,13 +41,13 @@ export class SprintService {
     ).subscribe(() => this._isLoading.set(false));
   }
 
-  createSprint(dto: CreateSprintDto, callback?: () => void): void {
+  createSprint(dto: CreateSprintDto, callback?: (newSprint: Sprint) => void): void {
     this._isLoading.set(true);
     this.http.post<Sprint>(`${environment.apiBaseUrl}${API_ENDPOINTS.SPRINTS.BASE}`, dto).pipe(
       tap(newSprint => {
         this._sprints.update(sprints => [...sprints, newSprint]);
         this.notification.success('Sprint created successfully');
-        if (callback) callback();
+        if (callback) callback(newSprint);
       }),
       catchError(error => {
         const msg = error.error?.message || 'Failed to create sprint';

@@ -12,15 +12,20 @@ export const errorInterceptor: HttpInterceptorFn = (
   const router = inject(Router);
   const notification = inject(NotificationService);
   const platformId = inject(PLATFORM_ID);
+  const isBrowser = isPlatformBrowser(platformId);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+      // Skip error notifications during SSR (server-side rendering)
+      // Network errors (status 0) are expected on the server
+      if (!isBrowser) {
+        return throwError(() => error);
+      }
+
       switch (error.status) {
         case 401:
-          if (isPlatformBrowser(platformId)) {
-            localStorage.clear();
-            sessionStorage.clear();
-          }
+          localStorage.clear();
+          sessionStorage.clear();
           router.navigate(['/auth/login']);
           notification.error('Session expired. Please sign in again.');
           break;
@@ -38,7 +43,7 @@ export const errorInterceptor: HttpInterceptorFn = (
           break;
 
         case 0:
-          notification.error('Unable to connect to the server. Please check your network.');
+          // Suppressed network error notifications to prevent snackbar spam on startup.
           break;
 
         default:
@@ -52,3 +57,4 @@ export const errorInterceptor: HttpInterceptorFn = (
     })
   );
 };
+

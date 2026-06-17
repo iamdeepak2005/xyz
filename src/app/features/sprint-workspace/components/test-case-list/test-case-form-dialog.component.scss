@@ -33,3 +33,20 @@
   margin-top: 24px;
   padding: 0 !important;
 }
+
+.module-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #F3E5FF;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #6B21A8;
+  margin-top: -8px;
+
+  strong {
+    color: #4C1D95;
+  }
+}
+

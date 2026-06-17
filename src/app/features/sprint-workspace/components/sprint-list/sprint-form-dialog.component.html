@@ -56,6 +56,55 @@
           End Date must be on or after Start Date.
         </div>
       }
+
+      <mat-divider class="section-divider" />
+
+      <!-- Module Assignment -->
+      <div class="assignment-section">
+        <h3 class="section-title">
+          <mat-icon class="section-icon">view_module</mat-icon>
+          Assign Modules
+        </h3>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Select Modules</mat-label>
+          <mat-select
+            multiple
+            [value]="selectedModuleIds()"
+            (selectionChange)="onModuleSelectionChange($event.value)">
+            @for (mod of moduleService.modules(); track mod.id) {
+              <mat-option [value]="mod.id">{{ mod.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ selectedModuleIds().length }} module(s) selected</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Feature Assignment -->
+      <div class="assignment-section">
+        <h3 class="section-title">
+          <mat-icon class="section-icon">featured_play_list</mat-icon>
+          Assign Features
+        </h3>
+        @if (selectedModuleIds().length === 0) {
+          <p class="hint-text">Select at least one module first to see available features.</p>
+        } @else {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Features</mat-label>
+            <mat-select
+              multiple
+              [value]="selectedFeatureIds()"
+              (selectionChange)="onFeatureSelectionChange($event.value)">
+              @for (feature of availableFeatures(); track feature.id) {
+                <mat-option [value]="feature.id">
+                  {{ feature.name }}
+                  <span class="feature-module-hint"> — {{ getModuleName(feature.moduleId) }}</span>
+                </mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ selectedFeatureIds().length }} feature(s) selected</mat-hint>
+          </mat-form-field>
+        }
+      </div>
     </form>
   </mat-dialog-content>
   <mat-dialog-actions class="dialog-actions">

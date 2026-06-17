@@ -1,6 +1,21 @@
 /* ── Container ─────────────────────────────────── */
 .app-container {
   height: 100vh;
+
+  /* Ensure the content area transitions when the sidenav width changes */
+  ::ng-deep .mat-sidenav-content {
+    transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  // Override margin-left set inline by Angular Material when sidenav changes size on desktop
+  &:not(.mobile-mode) {
+    .app-sidenav.collapsed + ::ng-deep .mat-sidenav-content {
+      margin-left: 72px !important;
+    }
+    .app-sidenav:not(.collapsed) + ::ng-deep .mat-sidenav-content {
+      margin-left: 260px !important;
+    }
+  }
 }
 
 /* ── Sidenav ───────────────────────────────────── */

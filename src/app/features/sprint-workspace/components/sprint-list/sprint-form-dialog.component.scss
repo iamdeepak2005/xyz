@@ -12,7 +12,8 @@
 
 .dialog-content {
   padding: 0 !important;
-  overflow-y: visible !important;
+  overflow-y: auto !important;
+  max-height: 70vh;
 }
 
 .form-container {
@@ -49,4 +50,42 @@
   gap: 12px;
   margin-top: 24px;
   padding: 0 !important;
+}
+
+/* Assignment sections */
+.section-divider {
+  margin: 8px 0;
+}
+
+.assignment-section {
+  margin-bottom: 4px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 8px;
+}
+
+.section-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #6B7280;
+}
+
+.hint-text {
+  color: #9CA3AF;
+  font-size: 13px;
+  font-style: italic;
+  margin: 0;
+}
+
+.feature-module-hint {
+  color: #9CA3AF;
+  font-size: 12px;
 }
