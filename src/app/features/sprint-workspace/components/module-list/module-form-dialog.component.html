@@ -4,19 +4,6 @@
   </h2>
   <mat-dialog-content class="dialog-content">
     <form [formGroup]="moduleForm" class="form-container">
-      <!-- Sprint Selector -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Sprint Context</mat-label>
-        <mat-select formControlName="sprintId" placeholder="Select a sprint">
-          @for (sprint of sprintService.sprints(); track sprint.id) {
-            <mat-option [value]="sprint.id">{{ sprint.name }}</mat-option>
-          }
-        </mat-select>
-        @if (moduleForm.get('sprintId')?.hasError('required')) {
-          <mat-error>Sprint is required</mat-error>
-        }
-      </mat-form-field>
-
       <!-- Name -->
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Module Name</mat-label>

@@ -21,12 +21,9 @@ export class ModuleService {
   readonly isLoading = this._isLoading.asReadonly();
   readonly error = this._error.asReadonly();
 
-  loadModules(sprintId?: number): void {
+  loadModules(): void {
     this._isLoading.set(true);
-    // Use path-param endpoint when filtering by sprint
-    const url = sprintId
-      ? `${environment.apiBaseUrl}${API_ENDPOINTS.MODULES.BY_SPRINT(sprintId)}`
-      : `${environment.apiBaseUrl}${API_ENDPOINTS.MODULES.BASE}`;
+    const url = `${environment.apiBaseUrl}${API_ENDPOINTS.MODULES.BASE}`;
 
     this.http.get<Module[]>(url).pipe(
       tap(modules => {

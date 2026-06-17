@@ -24,8 +24,6 @@ import { SearchInputComponent } from '@shared/components/search-input/search-inp
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state';
 import { LoadingSkeletonComponent } from '@shared/components/loading-skeleton/loading-skeleton';
 import { ConfirmDialogComponent, ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog';
-import { DefectFormDialogComponent, DefectFormDialogData } from '../defect-list/defect-form-dialog';
-import { DefectService } from '@core/services/defect.service';
 import { ExecutionHistoryDialogComponent } from './execution-history-dialog/execution-history-dialog.component';
 
 export interface ExecutionRow {
@@ -60,7 +58,6 @@ export class ExecutionPanelComponent implements OnInit {
   protected readonly tcService = inject(TestCaseService);
   protected readonly executionService = inject(ExecutionService);
   protected readonly sprintService = inject(SprintService);
-  protected readonly defectService = inject(DefectService);
   private readonly dialog = inject(MatDialog);
 
   protected displayedColumns = ['select', 'testCaseCode', 'title', 'status', 'remarks', 'executedBy', 'executedAt', 'actions'];
@@ -131,11 +128,9 @@ export class ExecutionPanelComponent implements OnInit {
       remarks: row.remarks || '',
     };
 
+    // Backend auto-creates defects when status is 'Failed'
     this.executionService.executeTestCase(dto, () => {
       this.executionService.loadExecutions();
-      if (status === 'Failed') {
-        this.promptDefectCreation(row);
-      }
     });
   }
 
@@ -153,36 +148,6 @@ export class ExecutionPanelComponent implements OnInit {
     });
   }
 
-  protected promptDefectCreation(row: ExecutionRow): void {
-    const confirmRef = this.dialog.open(ConfirmDialogComponent, {
-      width: '420px',
-      data: {
-        title: 'Log Defect?',
-        message: `Test Case "${row.testCaseCode}: ${row.title}" failed. Would you like to log a defect for this failure?`,
-        confirmText: 'Log Defect',
-        cancelText: 'Skip',
-        type: 'warn'
-      } as ConfirmDialogData
-    });
-
-    confirmRef.afterClosed().subscribe(confirm => {
-      if (confirm) {
-        this.dialog.open(DefectFormDialogComponent, {
-          width: '550px',
-          disableClose: true,
-          data: {
-            testExecutionId: row.executionId,
-            title: `Failed Test: ${row.title}`,
-            description: `Test Case failed during execution.\n\nPreconditions:\n${row.preconditions || 'None'}\n\nSteps:\n${row.steps}\n\nExpected Result:\n${row.expectedResult}\n\nRemarks:\n${row.remarks || 'None'}`
-          } as DefectFormDialogData
-        }).afterClosed().subscribe(res => {
-          if (res) {
-            this.defectService.createDefect(res);
-          }
-        });
-      }
-    });
-  }
 
   protected bulkUpdateStatus(status: ExecutionStatus): void {
     const selected = this.selection.selected;

@@ -13,13 +13,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 
 import { ModuleService } from '@core/services/module.service';
 import { SprintService } from '@core/services/sprint.service';
-import { Module } from '@core/models';
+import { SprintModuleService } from '@core/services/sprint-module.service';
+import { Module, CreateSprintModuleDto } from '@core/models';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header';
 import { SearchInputComponent } from '@shared/components/search-input/search-input';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state';
 import { LoadingSkeletonComponent } from '@shared/components/loading-skeleton/loading-skeleton';
 import { ConfirmDialogComponent, ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog';
 import { ModuleFormDialogComponent, ModuleFormDialogData } from './module-form-dialog';
+import { AssignSprintDialogComponent, AssignSprintDialogData } from './assign-sprint-dialog';
 
 @Component({
   selector: 'app-module-list',
@@ -47,21 +49,16 @@ import { ModuleFormDialogComponent, ModuleFormDialogData } from './module-form-d
 export class ModuleListComponent implements OnInit {
   protected readonly moduleService = inject(ModuleService);
   protected readonly sprintService = inject(SprintService);
+  protected readonly sprintModuleService = inject(SprintModuleService);
   private readonly dialog = inject(MatDialog);
 
-  protected displayedColumns: string[] = ['name', 'description', 'sprintName', 'actions'];
+  protected displayedColumns: string[] = ['name', 'description', 'actions'];
   protected dataSource = new MatTableDataSource<Module>([]);
-  protected selectedSprintId = signal<number | undefined>(undefined);
 
   @ViewChild(MatPaginator) set paginator(paginator: MatPaginator) {
     if (paginator) {
       this.dataSource.paginator = paginator;
     }
-  }
-
-  protected getSprintName(sprintId: number): string {
-    const sprint = this.sprintService.sprints().find(s => s.id === sprintId);
-    return sprint ? sprint.name : `Sprint ${sprintId}`;
   }
 
   @ViewChild(MatSort) set sort(sort: MatSort) {
@@ -78,19 +75,14 @@ export class ModuleListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Load sprints for filters
+    // Load sprints for assignment dialog
     this.sprintService.loadSprints();
-    // Load modules initially
+    // Load all modules (user-scoped on backend)
     this.moduleService.loadModules();
   }
 
   protected onSearchChange(query: string): void {
     this.dataSource.filter = query.trim().toLowerCase();
-  }
-
-  protected onSprintFilterChange(sprintId: number | undefined): void {
-    this.selectedSprintId.set(sprintId);
-    this.moduleService.loadModules(sprintId);
   }
 
   protected openCreateDialog(): void {
@@ -99,14 +91,14 @@ export class ModuleListComponent implements OnInit {
       {
         width: '500px',
         disableClose: true,
-        data: { sprintId: this.selectedSprintId() }
+        data: {}
       }
     );
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.moduleService.createModule(result, () => {
-          this.moduleService.loadModules(this.selectedSprintId());
+          this.moduleService.loadModules();
         });
       }
     });
@@ -125,8 +117,28 @@ export class ModuleListComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.moduleService.updateModule(module.id, result, () => {
-          this.moduleService.loadModules(this.selectedSprintId());
+          this.moduleService.loadModules();
         });
+      }
+    });
+  }
+
+  protected assignToSprint(module: Module): void {
+    const dialogRef = this.dialog.open<AssignSprintDialogComponent, AssignSprintDialogData, number>(
+      AssignSprintDialogComponent,
+      {
+        width: '420px',
+        data: { moduleName: module.name }
+      }
+    );
+
+    dialogRef.afterClosed().subscribe(sprintId => {
+      if (sprintId) {
+        const dto: CreateSprintModuleDto = {
+          sprintId,
+          moduleId: module.id
+        };
+        this.sprintModuleService.assign(dto);
       }
     });
   }

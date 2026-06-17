@@ -24,11 +24,24 @@ export const API_ENDPOINTS = {
     BY_ID: (id: number) => `/api/Sprints/${id}`,
   },
 
-  // Modules
+  // SprintModules — many-to-many Sprint ↔ Module mapping
+  SPRINT_MODULES: {
+    BASE: '/api/SprintModules',
+    BY_SPRINT: (sprintId: number) => `/api/SprintModules/sprint/${sprintId}`,
+    BY_ID: (id: number) => `/api/SprintModules/${id}`,
+  },
+
+  // SprintFeatures — many-to-many Sprint ↔ Feature mapping
+  SPRINT_FEATURES: {
+    BASE: '/api/SprintFeatures',
+    BY_SPRINT: (sprintId: number) => `/api/SprintFeatures/sprint/${sprintId}`,
+    BY_ID: (id: number) => `/api/SprintFeatures/${id}`,
+  },
+
+  // Modules (now independent entities, not tied to a sprint)
   MODULES: {
     BASE: '/api/Modules',
     BY_ID: (id: number) => `/api/Modules/${id}`,
-    BY_SPRINT: (sprintId: number) => `/api/Modules/sprint/${sprintId}`,
   },
 
   // Features
