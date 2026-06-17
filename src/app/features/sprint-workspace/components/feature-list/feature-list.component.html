@@ -1,0 +1,65 @@
+<div class="list-page animate-fade-in">
+  <app-page-header title="Features" subtitle="Define testable features within each module">
+    <button actions mat-flat-button color="primary" (click)="openCreateDialog()" class="new-btn">
+      <mat-icon>add</mat-icon> New Feature
+    </button>
+  </app-page-header>
+
+  <!-- Filters -->
+  <div class="filter-actions-row">
+    <app-search-input placeholder="Search features..." (valueChange)="onSearchChange($event)" class="search-bar" />
+    <mat-form-field appearance="outline" class="module-filter">
+      <mat-label>Filter by Module</mat-label>
+      <mat-select [value]="selectedModuleId()" (selectionChange)="onModuleFilterChange($event.value)">
+        <mat-option [value]="undefined">All Modules</mat-option>
+        @for (mod of moduleService.modules(); track mod.id) {
+          <mat-option [value]="mod.id">{{ mod.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-card appearance="outlined" class="table-card">
+    <mat-card-content class="card-content">
+      @if (featureService.isLoading() && dataSource.data.length === 0) {
+        <app-loading-skeleton type="table" [count]="5" />
+      } @else {
+        <div [hidden]="dataSource.data.length === 0" class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort class="data-table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Feature Name</th>
+              <td mat-cell *matCellDef="let f" class="font-semibold">{{ f.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="description">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+              <td mat-cell *matCellDef="let f" class="desc-cell">{{ f.description || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="moduleName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Module</th>
+              <td mat-cell *matCellDef="let f">
+                <span class="module-tag">{{ f.moduleName || 'Module ' + f.moduleId }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+              <td mat-cell *matCellDef="let f" class="actions-cell">
+                <button mat-icon-button color="primary" (click)="openEditDialog(f)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button color="warn" (click)="deleteFeature(f)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+          <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" showFirstLastButtons class="table-paginator" />
+        </div>
+
+        @if (!featureService.isLoading() && dataSource.data.length === 0) {
+          <app-empty-state icon="featured_play_list" title="No Features Found"
+            description="Create features to define testable units within your modules.">
+            <button mat-flat-button color="primary" (click)="openCreateDialog()"><mat-icon>add</mat-icon> Create First Feature</button>
+          </app-empty-state>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

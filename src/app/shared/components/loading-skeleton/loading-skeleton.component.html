@@ -1,0 +1,29 @@
+<div class="skeleton-container" [ngClass]="type">
+  @if (type === 'list') {
+    @for (row of countArray(); track $index) {
+      <div class="skeleton-row">
+        <div class="skeleton-avatar shim"></div>
+        <div class="skeleton-text shim"></div>
+      </div>
+    }
+  } @else if (type === 'card') {
+    @for (card of countArray(); track $index) {
+      <div class="skeleton-card">
+        <div class="skeleton-title shim"></div>
+        <div class="skeleton-body shim"></div>
+      </div>
+    }
+  } @else if (type === 'table') {
+    <div class="skeleton-table">
+      <div class="skeleton-table-header shim"></div>
+      @for (row of countArray(); track $index) {
+        <div class="skeleton-table-row">
+          <div class="skeleton-cell shim" style="width: 15%"></div>
+          <div class="skeleton-cell shim" style="width: 45%"></div>
+          <div class="skeleton-cell shim" style="width: 20%"></div>
+          <div class="skeleton-cell shim" style="width: 20%"></div>
+        </div>
+      }
+    </div>
+  }
+</div>

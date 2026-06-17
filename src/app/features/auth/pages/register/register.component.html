@@ -1,0 +1,119 @@
+<div class="register-container animate-fade-in-up">
+  <mat-card class="register-card" appearance="outlined">
+    <mat-card-content>
+      <!-- Header -->
+      <div class="register-header">
+        <div class="mobile-logo">
+          <div class="logo-badge">
+            <mat-icon>verified</mat-icon>
+          </div>
+        </div>
+        <h2>Create Account</h2>
+        <p>Get started with the QA Automation Platform</p>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+        <!-- Full Name -->
+        <mat-form-field class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput
+                 formControlName="fullName"
+                 placeholder="e.g. John Doe"
+                 autocomplete="name" />
+          <mat-icon matPrefix>person_outline</mat-icon>
+          @if (registerForm.get('fullName')?.hasError('required') && registerForm.get('fullName')?.touched) {
+            <mat-error>Full Name is required</mat-error>
+          }
+          @if (registerForm.get('fullName')?.hasError('minlength') && registerForm.get('fullName')?.touched) {
+            <mat-error>Name must be at least 2 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Email -->
+        <mat-form-field class="full-width">
+          <mat-label>Email address</mat-label>
+          <input matInput
+                 formControlName="email"
+                 type="email"
+                 placeholder="you@company.com"
+                 autocomplete="email" />
+          <mat-icon matPrefix>mail_outline</mat-icon>
+          @if (registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched) {
+            <mat-error>Email is required</mat-error>
+          }
+          @if (registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched) {
+            <mat-error>Please enter a valid email</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Password -->
+        <mat-form-field class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput
+                 formControlName="password"
+                 [type]="hidePassword() ? 'password' : 'text'"
+                 placeholder="Create a strong password"
+                 autocomplete="new-password" />
+          <mat-icon matPrefix>lock_outline</mat-icon>
+          <button mat-icon-button matSuffix type="button"
+                  (click)="hidePassword.set(!hidePassword())"
+                  [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'">
+            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched) {
+            <mat-error>Password is required</mat-error>
+          }
+          @if (registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched) {
+            <mat-error>Password must be at least 6 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Confirm Password -->
+        <mat-form-field class="full-width">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput
+                 formControlName="confirmPassword"
+                 [type]="hideConfirmPassword() ? 'password' : 'text'"
+                 placeholder="Repeat your password"
+                 autocomplete="new-password" />
+          <mat-icon matPrefix>lock_outline</mat-icon>
+          <button mat-icon-button matSuffix type="button"
+                  (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+                  [attr.aria-label]="hideConfirmPassword() ? 'Show password' : 'Hide password'">
+            <mat-icon>{{ hideConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (registerForm.get('confirmPassword')?.hasError('required') && registerForm.get('confirmPassword')?.touched) {
+            <mat-error>Please confirm your password</mat-error>
+          }
+          @if (registerForm.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched) {
+            <mat-error>Passwords do not match</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Submit -->
+        <button mat-flat-button
+                color="primary"
+                type="submit"
+                class="submit-btn"
+                [disabled]="registerForm.invalid || auth.isLoading()">
+          @if (auth.isLoading()) {
+            <mat-spinner diameter="20" />
+            <span>Creating account...</span>
+          } @else {
+            <span>Register</span>
+          }
+          @if (!auth.isLoading()) {
+            <mat-icon>arrow_forward</mat-icon>
+          }
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <div class="register-footer">
+        <span>Already have an account?</span>
+        <a routerLink="/auth/login" class="login-link">Sign In</a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

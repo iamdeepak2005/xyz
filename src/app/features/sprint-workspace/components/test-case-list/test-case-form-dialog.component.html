@@ -1,0 +1,53 @@
+<div class="tc-form-dialog">
+  <h2 mat-dialog-title class="dialog-title">{{ isEditMode ? 'Edit Test Case' : 'New Test Case' }}</h2>
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="tcForm" class="form-container">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Feature</mat-label>
+        <mat-select formControlName="featureId">
+          @for (f of featureService.features(); track f.id) {
+            <mat-option [value]="f.id">{{ f.name }}</mat-option>
+          }
+        </mat-select>
+        @if (tcForm.get('featureId')?.hasError('required')) { <mat-error>Feature is required</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. Verify login with valid credentials" />
+        @if (tcForm.get('title')?.hasError('required')) { <mat-error>Title is required</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Preconditions</mat-label>
+        <textarea matInput formControlName="preconditions" rows="2" placeholder="Any setup needed before execution"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Steps</mat-label>
+        <textarea matInput formControlName="steps" rows="4" placeholder="1. Navigate to login&#10;2. Enter credentials&#10;3. Click Sign In"></textarea>
+        @if (tcForm.get('steps')?.hasError('required')) { <mat-error>Steps are required</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Expected Result</mat-label>
+        <textarea matInput formControlName="expectedResult" rows="2" placeholder="User is redirected to dashboard"></textarea>
+        @if (tcForm.get('expectedResult')?.hasError('required')) { <mat-error>Expected result is required</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Priority</mat-label>
+        <mat-select formControlName="priority">
+          <mat-option value="Critical">Critical</mat-option>
+          <mat-option value="High">High</mat-option>
+          <mat-option value="Medium">Medium</mat-option>
+          <mat-option value="Low">Low</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Cancel</button>
+    <button mat-flat-button color="primary" [disabled]="tcForm.invalid" (click)="onSave()">Save</button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,37 @@
+.priority-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+
+  .priority-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &.critical {
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+
+  &.high {
+    background: #FFEDD5;
+    color: #C2410C;
+  }
+
+  &.medium {
+    background: #EFF6FF;
+    color: #1D4ED8;
+  }
+
+  &.low {
+    background: #F0FDF4;
+    color: #15803D;
+  }
+}

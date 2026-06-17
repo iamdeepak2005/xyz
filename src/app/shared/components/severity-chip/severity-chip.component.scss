@@ -1,0 +1,52 @@
+.severity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  line-height: 1;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  &.critical {
+    background: #FEE2E2;
+    color: #991B1B;
+    .dot {
+      background: #EF4444;
+    }
+  }
+
+  &.high {
+    background: #FFEDD5;
+    color: #9A3412;
+    .dot {
+      background: #F97316;
+    }
+  }
+
+  &.medium {
+    background: #DBEAFE;
+    color: #1E40AF;
+    .dot {
+      background: #3B82F6;
+    }
+  }
+
+  &.low {
+    background: #D1FAE5;
+    color: #065F46;
+    .dot {
+      background: #10B981;
+    }
+  }
+}

@@ -1,0 +1,74 @@
+.skeleton-container {
+  width: 100%;
+}
+
+/* Shim Animation */
+.shim {
+  background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* List Skeleton */
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #F3F4F6;
+}
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.skeleton-text {
+  height: 16px;
+  flex: 1;
+}
+
+/* Card Skeleton */
+.skeleton-card {
+  padding: 20px;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  background: #FFFFFF;
+}
+.skeleton-title {
+  height: 20px;
+  width: 40%;
+  margin-bottom: 12px;
+}
+.skeleton-body {
+  height: 60px;
+  width: 100%;
+}
+
+/* Table Skeleton */
+.skeleton-table {
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.skeleton-table-header {
+  height: 48px;
+  width: 100%;
+  background: #F9FAFB;
+}
+.skeleton-table-row {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid #F3F4F6;
+}
+.skeleton-cell {
+  height: 16px;
+}

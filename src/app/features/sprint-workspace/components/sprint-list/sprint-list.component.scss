@@ -1,0 +1,74 @@
+.list-page {
+  padding: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.table-actions {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.search-bar {
+  width: 100%;
+  max-width: 400px;
+}
+
+.table-card {
+  border-radius: 16px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #ffffff !important;
+  overflow: hidden;
+}
+
+.card-content {
+  padding: 0 !important;
+}
+
+.table-container {
+  overflow-x: auto;
+  max-height: calc(100vh - 280px);
+}
+
+.sprints-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  .font-semibold {
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+}
+
+.actions-header {
+  text-align: right !important;
+  padding-right: 24px !important;
+}
+
+.actions-cell {
+  text-align: right;
+  padding-right: 16px !important;
+  white-space: nowrap;
+
+  button {
+    margin-left: 4px;
+  }
+}
+
+.table-paginator {
+  border-top: 1px solid #e5e7eb;
+}
+
+.new-sprint-btn {
+  font-weight: 600;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

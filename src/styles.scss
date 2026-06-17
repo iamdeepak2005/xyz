@@ -1,0 +1,121 @@
+// ============================================================================
+// QA Automation Platform — Master Stylesheet
+// Enterprise consulting aesthetic — Accenture-inspired
+// ============================================================================
+
+// ---------------------------------------------------------------------------
+// Angular Material Theme (M3)
+// ---------------------------------------------------------------------------
+@use '@angular/material' as mat;
+@use './styles/variables';
+@use './styles/mixins';
+@use './styles/animations';
+@use './styles/layout';
+@use './styles/overrides';
+
+// Custom purple palette for QA Platform
+$qa-purple-palette: (
+  0: #000000,
+  10: #21005D,
+  20: #381E72,
+  25: #42008A,
+  30: #4F378B,
+  35: #5C0099,
+  40: #6750A4,
+  50: #7B00C9,
+  60: #9100E0,
+  70: #A100FF,
+  80: #CE80FF,
+  90: #E8D5FF,
+  95: #F3E5FF,
+  98: #FAF5FF,
+  99: #FDFBFF,
+  100: #FFFFFF,
+);
+
+html {
+  height: 100%;
+
+  @include mat.theme((
+    color: (
+      primary: $qa-purple-palette,
+      tertiary: $qa-purple-palette,
+    ),
+    typography: Inter,
+    density: -1,
+  ));
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface-container-lowest, #F7F8FA);
+  color: var(--mat-sys-on-surface, #1A1A2E);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ---------------------------------------------------------------------------
+// Global Resets
+// ---------------------------------------------------------------------------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+a {
+  color: #A100FF;
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #7B00C9;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+// ---------------------------------------------------------------------------
+// Scrollbar Styling
+// ---------------------------------------------------------------------------
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 9999px;
+
+  &:hover {
+    background: #9CA3AF;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Global Selection
+// ---------------------------------------------------------------------------
+::selection {
+  background: rgba(#A100FF, 0.15);
+  color: #1A1A2E;
+}
+
+// ---------------------------------------------------------------------------
+// Utility: Full-height app
+// ---------------------------------------------------------------------------
+app-root {
+  display: block;
+  height: 100%;
+}

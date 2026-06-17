@@ -1,0 +1,160 @@
+.report-page {
+  padding: 16px 0;
+}
+
+.report-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filters-group {
+  display: flex;
+  gap: 12px;
+}
+
+.filter-field {
+  width: 180px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+  }
+}
+
+.export-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 479px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  border-radius: 12px !important;
+  border: 1px solid #E5E7EB !important;
+  text-align: center;
+}
+
+.kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &.blue {
+    background: #EFF6FF;
+    color: #3b82f6;
+  }
+
+  &.red {
+    background: #FEF2F2;
+    color: #ef4444;
+  }
+
+  &.orange {
+    background: #FFF7ED;
+    color: #f97316;
+  }
+
+  &.yellow {
+    background: #FFFBEB;
+    color: #f59e0b;
+  }
+
+  &.green {
+    background: #ECFDF5;
+    color: #10b981;
+  }
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: #1a1a2e;
+  margin-bottom: 4px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Table Styles */
+.table-card {
+  border-radius: 16px !important;
+  border: 1px solid #E5E7EB !important;
+  overflow: hidden;
+  background: white !important;
+}
+
+.card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #E5E7EB;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+}
+
+.card-content {
+  padding: 0 !important;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+
+  .font-semibold {
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

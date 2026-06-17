@@ -1,0 +1,16 @@
+<div class="page-header-container">
+  <div class="header-main">
+    <div class="title-section">
+      <h1 class="header-title">{{ title }}</h1>
+      @if (subtitle) {
+        <p class="header-subtitle">{{ subtitle }}</p>
+      }
+    </div>
+    <div class="actions-section">
+      <ng-content select="[actions]"></ng-content>
+    </div>
+  </div>
+  @if (showDivider) {
+    <mat-divider class="header-divider" />
+  }
+</div>

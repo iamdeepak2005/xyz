@@ -1,0 +1,202 @@
+<mat-sidenav-container class="app-container">
+  <!-- Sidenav -->
+  <mat-sidenav
+    #sidenav
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile()"
+    [class.collapsed]="sidebarCollapsed()"
+    class="app-sidenav">
+
+    <!-- Sidenav Header -->
+    <div class="sidenav-header" (click)="toggleSidebar()" role="button" tabindex="0" (keydown.enter)="toggleSidebar()" aria-label="Toggle Navigation Sidebar">
+      @if (!sidebarCollapsed()) {
+        <div class="sidenav-brand">
+          <div class="brand-icon">
+            <mat-icon>verified</mat-icon>
+          </div>
+          <span class="brand-name">QA Platform</span>
+        </div>
+      } @else {
+        <div class="brand-icon collapsed-icon">
+          <mat-icon>verified</mat-icon>
+        </div>
+      }
+    </div>
+
+    <mat-divider />
+
+    <!-- Navigation -->
+    <mat-nav-list class="nav-list">
+      <!-- Dashboard -->
+      <a mat-list-item
+         routerLink="/dashboard"
+         routerLinkActive="active-link"
+         [matTooltip]="sidebarCollapsed() ? 'Dashboard' : ''"
+         matTooltipPosition="right">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        @if (!sidebarCollapsed()) {
+          <span matListItemTitle>Dashboard</span>
+        }
+      </a>
+
+      <!-- Sprint Workspace -->
+      @if (!sidebarCollapsed()) {
+        <mat-expansion-panel [expanded]="workspaceExpanded()" (opened)="workspaceExpanded.set(true)" (closed)="workspaceExpanded.set(false)" class="nav-expansion">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <mat-icon class="nav-icon">work_outline</mat-icon>
+              Sprint Workspace
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <mat-nav-list class="sub-nav-list">
+            <a mat-list-item routerLink="/workspace/sprints" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>directions_run</mat-icon>
+              <span matListItemTitle>Sprints</span>
+            </a>
+            <a mat-list-item routerLink="/workspace/modules" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>view_module</mat-icon>
+              <span matListItemTitle>Modules</span>
+            </a>
+            <a mat-list-item routerLink="/workspace/features" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>featured_play_list</mat-icon>
+              <span matListItemTitle>Features</span>
+            </a>
+            <a mat-list-item routerLink="/workspace/test-cases" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>fact_check</mat-icon>
+              <span matListItemTitle>Test Cases</span>
+            </a>
+            <a mat-list-item routerLink="/workspace/executions" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>play_circle_outline</mat-icon>
+              <span matListItemTitle>Executions</span>
+            </a>
+            <a mat-list-item routerLink="/workspace/defects" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>bug_report</mat-icon>
+              <span matListItemTitle>Defects</span>
+            </a>
+          </mat-nav-list>
+        </mat-expansion-panel>
+      } @else {
+        <a mat-list-item routerLink="/workspace/sprints" routerLinkActive="active-link"
+           matTooltip="Sprint Workspace" matTooltipPosition="right">
+          <mat-icon matListItemIcon>work_outline</mat-icon>
+        </a>
+      }
+
+      <!-- Reports -->
+      @if (!sidebarCollapsed()) {
+        <mat-expansion-panel class="nav-expansion">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <mat-icon class="nav-icon">assessment</mat-icon>
+              Reports
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <mat-nav-list class="sub-nav-list">
+            <a mat-list-item routerLink="/reports/sprint" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>timeline</mat-icon>
+              <span matListItemTitle>Sprint Report</span>
+            </a>
+            <a mat-list-item routerLink="/reports/defect" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>bug_report</mat-icon>
+              <span matListItemTitle>Defect Report</span>
+            </a>
+            <a mat-list-item routerLink="/reports/execution" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>checklist</mat-icon>
+              <span matListItemTitle>Execution Report</span>
+            </a>
+            <a mat-list-item routerLink="/reports/module" routerLinkActive="active-link">
+              <mat-icon matListItemIcon>view_module</mat-icon>
+              <span matListItemTitle>Module Report</span>
+            </a>
+          </mat-nav-list>
+        </mat-expansion-panel>
+      } @else {
+        <a mat-list-item routerLink="/reports/sprint" routerLinkActive="active-link"
+           matTooltip="Reports" matTooltipPosition="right">
+          <mat-icon matListItemIcon>assessment</mat-icon>
+        </a>
+      }
+    </mat-nav-list>
+
+
+  </mat-sidenav>
+
+  <!-- Main Content -->
+  <mat-sidenav-content class="app-content">
+    <!-- Topbar -->
+    <mat-toolbar class="app-topbar">
+      <!-- Mobile menu toggle -->
+      @if (isMobile()) {
+        <button mat-icon-button (click)="sidenav.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+
+      <span class="topbar-spacer"></span>
+
+      <!-- Search -->
+      <div class="topbar-search">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input type="text" placeholder="Search..." class="search-input" />
+      </div>
+
+      <span class="topbar-spacer"></span>
+
+      <!-- Notifications -->
+      <button mat-icon-button [matMenuTriggerFor]="notifMenu" matTooltip="Notifications" aria-label="Notifications, 3 unread">
+        <mat-icon matBadge="3" matBadgeSize="small" matBadgeColor="warn" aria-hidden="false">notifications_none</mat-icon>
+      </button>
+      <mat-menu #notifMenu="matMenu" class="notification-menu">
+        <div class="menu-header">Notifications</div>
+        <mat-divider />
+        <button mat-menu-item>
+          <mat-icon class="notif-icon info">info</mat-icon>
+          <span>Sprint 5 has been closed</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon class="notif-icon warn">warning</mat-icon>
+          <span>3 new critical defects</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon class="notif-icon success">check_circle</mat-icon>
+          <span>Test execution completed</span>
+        </button>
+      </mat-menu>
+
+      <!-- User Menu -->
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-avatar-btn">
+        <div class="user-avatar">{{ auth.userInitials() }}</div>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="menu-header">{{ auth.userDisplayName() }}</div>
+        <div class="menu-subheader">{{ auth.currentUser()?.email }}</div>
+        <mat-divider />
+        <button mat-menu-item>
+          <mat-icon>person</mat-icon>
+          <span>Profile</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Settings</span>
+        </button>
+        <mat-divider />
+        <button mat-menu-item (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Sign Out</span>
+        </button>
+      </mat-menu>
+
+      <!-- Loading bar -->
+      @if (loading.isLoading()) {
+        <mat-progress-bar mode="indeterminate" class="topbar-progress" />
+      }
+    </mat-toolbar>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

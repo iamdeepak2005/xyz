@@ -1,0 +1,113 @@
+<div class="report-page animate-fade-in">
+  <!-- Toolbar Filters -->
+  <div class="report-toolbar">
+    <mat-form-field appearance="outline" class="sprint-select">
+      <mat-label>Sprint Context</mat-label>
+      <mat-select [value]="selectedSprintId()" (selectionChange)="onSprintChange($event.value)">
+        <mat-option [value]="undefined">All Sprints</mat-option>
+        @for (s of sprintService.sprints(); track s.id) {
+          <mat-option [value]="s.id">{{ s.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="export-actions">
+      <button mat-flat-button color="primary" (click)="printReport()"><mat-icon>picture_as_pdf</mat-icon> Print Report</button>
+      <button mat-stroked-button (click)="exportCSV()"><mat-icon>table_chart</mat-icon> Export Excel</button>
+    </div>
+  </div>
+
+  @if (reportService.isLoading()) {
+    <app-loading-skeleton type="table" [count]="4" />
+  } @else {
+    <!-- KPI Strip -->
+    <div class="kpi-grid">
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon blue"><mat-icon>play_circle</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.totalExecutions || 0 }}</div>
+          <div class="kpi-label">Total Executions</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon green"><mat-icon>check_circle</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.passed || 0 }}</div>
+          <div class="kpi-label">Passed</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon red"><mat-icon>cancel</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.failed || 0 }}</div>
+          <div class="kpi-label">Failed</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon yellow"><mat-icon>block</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.blocked || 0 }}</div>
+          <div class="kpi-label">Blocked</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon purple"><mat-icon>analytics</mat-icon></div>
+          <div class="kpi-value">{{ (reportData?.passRate || 0) | number:'1.1-1' }}%</div>
+          <div class="kpi-label">Pass Rate</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Detailed Execution Log Table -->
+    <mat-card appearance="outlined" class="table-card">
+      <div class="card-header">
+        <h3>Execution Logs</h3>
+      </div>
+      <mat-card-content class="card-content">
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" class="data-table">
+            <!-- Test Case Title Column -->
+            <ng-container matColumnDef="testCaseTitle">
+              <th mat-header-cell *matHeaderCellDef>Test Case</th>
+              <td mat-cell *matCellDef="let exec" class="font-semibold">{{ getTestCaseTitle(exec.testCaseId) }}</td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Run Status</th>
+              <td mat-cell *matCellDef="let exec">
+                <app-status-badge [status]="exec.status" />
+              </td>
+            </ng-container>
+
+            <!-- Remarks Column -->
+            <ng-container matColumnDef="remarks">
+              <th mat-header-cell *matHeaderCellDef>Remarks</th>
+              <td mat-cell *matCellDef="let exec" class="remarks-col">{{ exec.remarks || '—' }}</td>
+            </ng-container>
+
+            <!-- Executed By Column -->
+            <ng-container matColumnDef="executedBy">
+              <th mat-header-cell *matHeaderCellDef>Executed By</th>
+              <td mat-cell *matCellDef="let exec">{{ exec.executedBy || 'System' }}</td>
+            </ng-container>
+
+            <!-- Date Column -->
+            <ng-container matColumnDef="executedAt">
+              <th mat-header-cell *matHeaderCellDef>Executed At</th>
+              <td mat-cell *matCellDef="let exec">{{ exec.executedAt | date:'short' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

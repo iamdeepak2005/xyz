@@ -1,0 +1,128 @@
+<div class="report-page animate-fade-in">
+  <!-- Toolbar Filters -->
+  <div class="report-toolbar">
+    <div class="filters-group">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Sprint Context</mat-label>
+        <mat-select [value]="selectedSprintId()" (selectionChange)="onSprintChange($event.value)">
+          <mat-option [value]="undefined">All Sprints</mat-option>
+          @for (s of sprintService.sprints(); track s.id) {
+            <mat-option [value]="s.id">{{ s.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Severity</mat-label>
+        <mat-select [value]="selectedSeverity()" (selectionChange)="onSeverityChange($event.value)">
+          <mat-option [value]="undefined">All Severities</mat-option>
+          <mat-option value="Critical">Critical</mat-option>
+          <mat-option value="High">High</mat-option>
+          <mat-option value="Medium">Medium</mat-option>
+          <mat-option value="Low">Low</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="export-actions">
+      <button mat-flat-button color="primary" (click)="printReport()"><mat-icon>picture_as_pdf</mat-icon> Print Report</button>
+      <button mat-stroked-button (click)="exportCSV()"><mat-icon>table_chart</mat-icon> Export Excel</button>
+    </div>
+  </div>
+
+  @if (reportService.isLoading()) {
+    <app-loading-skeleton type="table" [count]="4" />
+  } @else {
+    <!-- KPI Strip -->
+    <div class="kpi-grid">
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon blue"><mat-icon>bug_report</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.totalDefects || 0 }}</div>
+          <div class="kpi-label">Total Defects</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon red"><mat-icon>gpp_maybe</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.bySeverity?.critical || 0 }}</div>
+          <div class="kpi-label">Critical Severity</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon orange"><mat-icon>keyboard_double_arrow_up</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.bySeverity?.high || 0 }}</div>
+          <div class="kpi-label">High Severity</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon yellow"><mat-icon>keyboard_arrow_up</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.bySeverity?.medium || 0 }}</div>
+          <div class="kpi-label">Medium Severity</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-icon green"><mat-icon>keyboard_arrow_down</mat-icon></div>
+          <div class="kpi-value">{{ reportData?.bySeverity?.low || 0 }}</div>
+          <div class="kpi-label">Low Severity</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Detailed Defect Table -->
+    <mat-card appearance="outlined" class="table-card">
+      <div class="card-header">
+        <h3>Defect Registry</h3>
+      </div>
+      <mat-card-content class="card-content">
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" class="data-table">
+            <!-- ID Column -->
+            <ng-container matColumnDef="defectNumber">
+              <th mat-header-cell *matHeaderCellDef>Defect Number</th>
+              <td mat-cell *matCellDef="let d">{{ d.defectNumber }}</td>
+            </ng-container>
+
+            <!-- Title Column -->
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>Title</th>
+              <td mat-cell *matCellDef="let d" class="font-semibold">{{ d.title }}</td>
+            </ng-container>
+
+            <!-- Severity Column -->
+            <ng-container matColumnDef="severity">
+              <th mat-header-cell *matHeaderCellDef>Severity</th>
+              <td mat-cell *matCellDef="let d">
+                <app-severity-chip [severity]="d.severity" />
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let d">
+                <app-status-badge [status]="d.status" />
+              </td>
+            </ng-container>
+
+            <!-- Logged Date Column -->
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Logged Date</th>
+              <td mat-cell *matCellDef="let d">{{ d.createdAt | date:'mediumDate' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

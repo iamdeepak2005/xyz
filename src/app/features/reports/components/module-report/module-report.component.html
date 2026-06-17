@@ -1,0 +1,97 @@
+<div class="report-page animate-fade-in">
+  <!-- Toolbar Filters -->
+  <div class="report-toolbar">
+    <mat-form-field appearance="outline" class="sprint-select">
+      <mat-label>Sprint Context</mat-label>
+      <mat-select [value]="selectedSprintId()" (selectionChange)="onSprintChange($event.value)">
+        <mat-option [value]="undefined">All Sprints</mat-option>
+        @for (s of sprintService.sprints(); track s.id) {
+          <mat-option [value]="s.id">{{ s.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="export-actions">
+      <button mat-flat-button color="primary" (click)="printReport()"><mat-icon>picture_as_pdf</mat-icon> Print Report</button>
+      <button mat-stroked-button (click)="exportCSV()"><mat-icon>table_chart</mat-icon> Export Excel</button>
+    </div>
+  </div>
+
+  @if (reportService.isLoading()) {
+    <app-loading-skeleton type="table" [count]="4" />
+  } @else {
+    <!-- Module Matrix Table -->
+    <mat-card appearance="outlined" class="table-card">
+      <div class="card-header">
+        <h3>Module Health Matrix</h3>
+      </div>
+      <mat-card-content class="card-content">
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" class="data-table">
+            <!-- Module Name Column -->
+            <ng-container matColumnDef="moduleName">
+              <th mat-header-cell *matHeaderCellDef>Module Name</th>
+              <td mat-cell *matCellDef="let m" class="font-semibold">{{ m.moduleName }}</td>
+            </ng-container>
+
+            <!-- Total Column -->
+            <ng-container matColumnDef="totalTestCases">
+              <th mat-header-cell *matHeaderCellDef>Total Tests</th>
+              <td mat-cell *matCellDef="let m">{{ m.totalTestCases }}</td>
+            </ng-container>
+
+            <!-- Executed Column -->
+            <ng-container matColumnDef="executedCount">
+              <th mat-header-cell *matHeaderCellDef>Executed</th>
+              <td mat-cell *matCellDef="let m">{{ m.executedCount }}</td>
+            </ng-container>
+
+            <!-- Passed Column -->
+            <ng-container matColumnDef="passCount">
+              <th mat-header-cell *matHeaderCellDef>Passed</th>
+              <td mat-cell *matCellDef="let m" class="passed-text">{{ m.passCount }}</td>
+            </ng-container>
+
+            <!-- Failed Column -->
+            <ng-container matColumnDef="failCount">
+              <th mat-header-cell *matHeaderCellDef>Failed</th>
+              <td mat-cell *matCellDef="let m" class="failed-text">{{ m.failCount }}</td>
+            </ng-container>
+
+            <!-- Defects Column -->
+            <ng-container matColumnDef="defectCount">
+              <th mat-header-cell *matHeaderCellDef>Defects</th>
+              <td mat-cell *matCellDef="let m" [class.defects-exist]="m.defectCount > 0">{{ m.defectCount }}</td>
+            </ng-container>
+
+            <!-- Coverage Column -->
+            <ng-container matColumnDef="coveragePercent">
+              <th mat-header-cell *matHeaderCellDef>Coverage</th>
+              <td mat-cell *matCellDef="let m">
+                <div class="coverage-cell">
+                  <span class="cov-val">{{ (m.coveragePercent || 0) | number:'1.0-0' }}%</span>
+                  <div class="cov-track">
+                    <div class="cov-fill" [style.width]="m.coveragePercent + '%'"></div>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Health Score Column -->
+            <ng-container matColumnDef="healthScore">
+              <th mat-header-cell *matHeaderCellDef>Health Score</th>
+              <td mat-cell *matCellDef="let m">
+                <span class="health-badge" [ngClass]="getHealthClass(m.healthScore)">
+                  {{ m.healthScore }}%
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

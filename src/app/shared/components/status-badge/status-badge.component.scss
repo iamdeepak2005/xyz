@@ -1,0 +1,55 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  line-height: 1;
+
+  /* Active / Pass / Resolved / Success */
+  &.active,
+  &.pass,
+  &.resolved,
+  &.closed-def,
+  &.success {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  /* Fail / Critical / Open */
+  &.fail,
+  &.open,
+  &.danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  /* In Progress / Blocked / Warning */
+  &.in-progress,
+  &.blocked,
+  &.warning {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  /* Planned / Draft / Not Executed / Info */
+  &.planned,
+  &.draft,
+  &.not-executed,
+  &.info,
+  &.closed {
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  /* Deprecated */
+  &.deprecated {
+    background: #e5e7eb;
+    color: #6b7280;
+    text-decoration: line-through;
+  }
+}

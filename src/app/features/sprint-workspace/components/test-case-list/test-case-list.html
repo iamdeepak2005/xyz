@@ -1,0 +1,123 @@
+<div class="list-page animate-fade-in">
+  <app-page-header title="Test Cases" subtitle="Manage and document your validation test suites">
+    <button actions mat-flat-button color="primary" (click)="openCreateDialog()" class="new-btn">
+      <mat-icon>add</mat-icon> New Test Case
+    </button>
+  </app-page-header>
+
+  <!-- Filters & Search -->
+  <div class="filter-actions-row">
+    <app-search-input placeholder="Search test cases..." (valueChange)="onSearchChange($event)" class="search-bar" />
+    <mat-form-field appearance="outline" class="feature-filter">
+      <mat-label>Filter by Feature</mat-label>
+      <mat-select [value]="selectedFeatureId()" (selectionChange)="onFeatureFilterChange($event.value)">
+        <mat-option [value]="undefined">All Features</mat-option>
+        @for (f of featureService.features(); track f.id) {
+          <mat-option [value]="f.id">{{ f.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-card appearance="outlined" class="table-card">
+    <mat-card-content class="card-content">
+      @if (tcService.isLoading() && dataSource.data.length === 0) {
+        <app-loading-skeleton type="table" [count]="5" />
+      } @else {
+        <div [hidden]="dataSource.data.length === 0" class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort multiTemplateDataRows class="data-table">
+            
+            <!-- Expand Icon Column -->
+            <ng-container matColumnDef="expand">
+              <th mat-header-cell *matHeaderCellDef aria-label="row actions" class="expand-header">&nbsp;</th>
+              <td mat-cell *matCellDef="let element" class="expand-cell">
+                <button mat-icon-button aria-label="expand row" (click)="(expandedElement = expandedElement === element ? null : element); $event.stopPropagation()">
+                  @if (expandedElement === element) {
+                    <mat-icon>keyboard_arrow_up</mat-icon>
+                  } @else {
+                    <mat-icon>keyboard_arrow_down</mat-icon>
+                  }
+                </button>
+              </td>
+            </ng-container>
+
+            <!-- ID Column -->
+            <ng-container matColumnDef="testCaseId">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+              <td mat-cell *matCellDef="let tc">TC-{{ tc.testCaseId }}</td>
+            </ng-container>
+
+            <!-- Title Column -->
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Title</th>
+              <td mat-cell *matCellDef="let tc" class="font-semibold">{{ tc.title }}</td>
+            </ng-container>
+
+            <!-- Priority Column -->
+            <ng-container matColumnDef="priority">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+              <td mat-cell *matCellDef="let tc">
+                <app-priority-chip [priority]="tc.priority" />
+              </td>
+            </ng-container>
+
+            <!-- Feature Column -->
+            <ng-container matColumnDef="featureName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Feature</th>
+              <td mat-cell *matCellDef="let tc">
+                <span class="feature-tag">{{ getFeatureName(tc.featureId) }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+              <td mat-cell *matCellDef="let tc" class="actions-cell">
+                <button mat-icon-button color="primary" (click)="openEditDialog(tc); $event.stopPropagation()" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button color="warn" (click)="deleteTestCase(tc); $event.stopPropagation()" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+
+            <!-- Expanded Content Column -->
+            <ng-container matColumnDef="expandedDetail">
+              <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="detail-cell-container">
+                <div class="detail-element-diagram" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
+                  <div class="details-layout">
+                    <div class="details-section">
+                      <h4 class="section-title"><mat-icon>build</mat-icon> Preconditions</h4>
+                      <p class="section-body pre-wrap">{{ element.preconditions || 'None.' }}</p>
+                    </div>
+                    <div class="details-section">
+                      <h4 class="section-title"><mat-icon>format_list_numbered</mat-icon> Steps</h4>
+                      <p class="section-body pre-wrap">{{ element.steps }}</p>
+                    </div>
+                    <div class="details-section">
+                      <h4 class="section-title"><mat-icon>done_all</mat-icon> Expected Result</h4>
+                      <p class="section-body pre-wrap">{{ element.expectedResult }}</p>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let element; columns: displayedColumns;"
+                class="element-row"
+                [class.expanded-row]="expandedElement === element"
+                (click)="expandedElement = expandedElement === element ? null : element">
+            </tr>
+            <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>
+          </table>
+          <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" showFirstLastButtons class="table-paginator" />
+        </div>
+
+        @if (!tcService.isLoading() && dataSource.data.length === 0) {
+          <app-empty-state icon="fact_check" title="No Test Cases Found"
+            description="Document details like preconditions, steps, and expected results for your features.">
+            <button mat-flat-button color="primary" (click)="openCreateDialog()"><mat-icon>add</mat-icon> Create First Test Case</button>
+          </app-empty-state>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,52 @@
+.sprint-form-dialog {
+  min-width: 450px;
+  padding: 8px;
+}
+
+.dialog-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 20px !important;
+}
+
+.dialog-content {
+  padding: 0 !important;
+  overflow-y: visible !important;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.form-error {
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: -8px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 0 !important;
+}

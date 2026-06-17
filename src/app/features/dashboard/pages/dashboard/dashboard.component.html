@@ -1,0 +1,114 @@
+<div class="dashboard-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Quality overview and project health at a glance</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (dashboardService.isLoading() && kpis().length === 0) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading dashboard data...</p>
+    </div>
+  }
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    @for (kpi of kpis(); track kpi.label) {
+      <mat-card class="kpi-card" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-header">
+            <div class="kpi-icon" [style.background]="kpi.bgColor">
+              <mat-icon [style.color]="kpi.iconColor">{{ kpi.icon }}</mat-icon>
+            </div>
+          </div>
+          <div class="kpi-value">{{ kpi.value }}</div>
+          <div class="kpi-label">{{ kpi.label }}</div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <mat-card class="chart-card" appearance="outlined">
+      <mat-card-content>
+        <div class="chart-header">
+          <h3>Pass vs Fail Rate</h3>
+          <button mat-icon-button><mat-icon>more_vert</mat-icon></button>
+        </div>
+        <div class="chart-placeholder">
+          @if (passFailData()) {
+            <div class="donut-placeholder">
+              @let pf = passFailData()!;
+              @let total = pf.passed + pf.failed + pf.blocked || 1;
+              @let passPercent = (pf.passed / total * 100);
+              @let dashOffset = 314 - (passPercent / 100 * 314);
+              <svg viewBox="0 0 120 120" width="160" height="160">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#E8D5FF" stroke-width="20"/>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#A100FF" stroke-width="20"
+                        [attr.stroke-dasharray]="314" [attr.stroke-dashoffset]="dashOffset" transform="rotate(-90 60 60)"/>
+                <text x="60" y="58" text-anchor="middle" font-size="18" font-weight="700" fill="#1A1A2E">{{ passPercent | number:'1.0-0' }}%</text>
+                <text x="60" y="74" text-anchor="middle" font-size="10" fill="#6B7280">Pass Rate</text>
+              </svg>
+              <div class="pass-fail-legend">
+                <span class="legend-item"><span class="dot pass"></span>Passed: {{ pf.passed }}</span>
+                <span class="legend-item"><span class="dot fail"></span>Failed: {{ pf.failed }}</span>
+                <span class="legend-item"><span class="dot blocked"></span>Blocked: {{ pf.blocked }}</span>
+              </div>
+            </div>
+          } @else {
+            <p class="placeholder-text">Loading chart data...</p>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="chart-card" appearance="outlined">
+      <mat-card-content>
+        <div class="chart-header">
+          <h3>Defect Severity Distribution</h3>
+          <button mat-icon-button><mat-icon>more_vert</mat-icon></button>
+        </div>
+        <div class="severity-bars">
+          @for (bar of severityBars(); track bar.label) {
+            <div class="severity-row">
+              <span class="severity-label">{{ bar.label }}</span>
+              <div class="severity-track">
+                <div class="severity-fill" [style.width]="bar.percent + '%'" [style.background]="bar.color"></div>
+              </div>
+              <span class="severity-count">{{ bar.count }}</span>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Widgets -->
+  <div class="widgets-grid">
+    <mat-card class="widget-card" appearance="outlined">
+      <mat-card-content>
+        <div class="widget-header">
+          <h3><mat-icon class="widget-icon danger">bug_report</mat-icon> Recent Defects</h3>
+          <a class="view-all" routerLink="/workspace/defects">View All →</a>
+        </div>
+        <div class="widget-list">
+          @for (item of recentDefects(); track item.id) {
+            <div class="widget-item">
+              <span class="defect-badge" [class]="item.severity">{{ item.severity }}</span>
+              <span class="item-title">{{ item.title }}</span>
+              <span class="item-status">{{ item.status }}</span>
+            </div>
+          }
+          @if (recentDefects().length === 0) {
+            <div class="widget-empty">No recent defects found.</div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

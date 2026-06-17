@@ -1,0 +1,50 @@
+<div class="module-form-dialog">
+  <h2 mat-dialog-title class="dialog-title">
+    {{ isEditMode ? 'Edit Module' : 'New Module' }}
+  </h2>
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="moduleForm" class="form-container">
+      <!-- Sprint Selector -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Sprint Context</mat-label>
+        <mat-select formControlName="sprintId" placeholder="Select a sprint">
+          @for (sprint of sprintService.sprints(); track sprint.id) {
+            <mat-option [value]="sprint.id">{{ sprint.name }}</mat-option>
+          }
+        </mat-select>
+        @if (moduleForm.get('sprintId')?.hasError('required')) {
+          <mat-error>Sprint is required</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Name -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Module Name</mat-label>
+        <input matInput formControlName="name" placeholder="e.g. Authentication, Billing, Dashboard" />
+        @if (moduleForm.get('name')?.hasError('required')) {
+          <mat-error>Name is required</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Description</mat-label>
+        <textarea
+          matInput
+          formControlName="description"
+          placeholder="Describe the scope or purpose of this module"
+          rows="3"></textarea>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button (click)="onCancel()">Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      [disabled]="moduleForm.invalid"
+      (click)="onSave()">
+      Save
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,17 @@
+<mat-card class="kpi-card" appearance="outlined">
+  <mat-card-content>
+    <div class="kpi-header">
+      <div class="kpi-icon" [style.background-color]="bgColor || '#F3E5FF'">
+        <mat-icon [style.color]="iconColor || '#A100FF'">{{ icon }}</mat-icon>
+      </div>
+      @if (trendValue) {
+        <div class="kpi-trend" [class]="trendDirection || 'up'">
+          <mat-icon>{{ trendDirection === 'up' ? 'trending_up' : 'trending_down' }}</mat-icon>
+          <span>{{ trendValue }}</span>
+        </div>
+      }
+    </div>
+    <div class="kpi-value">{{ value }}</div>
+    <div class="kpi-label">{{ label }}</div>
+  </mat-card-content>
+</mat-card>

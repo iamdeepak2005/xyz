@@ -1,0 +1,71 @@
+<div class="sprint-form-dialog">
+  <h2 mat-dialog-title class="dialog-title">
+    {{ isEditMode ? 'Edit Sprint' : 'New Sprint' }}
+  </h2>
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="sprintForm" class="form-container">
+      <!-- Name -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Sprint Name</mat-label>
+        <input matInput formControlName="name" placeholder="e.g. Sprint 1, Q2 Release" />
+        @if (sprintForm.get('name')?.hasError('required')) {
+          <mat-error>Name is required</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Goal -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Sprint Goal</mat-label>
+        <textarea matInput formControlName="goal" rows="2" placeholder="e.g. Complete authentication module"></textarea>
+      </mat-form-field>
+
+      <!-- Date Range Group -->
+      <div class="row">
+        <!-- Start Date -->
+        <mat-form-field appearance="outline">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+          @if (sprintForm.get('startDate')?.hasError('required')) {
+            <mat-error>Start date is required</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- End Date -->
+        <mat-form-field appearance="outline">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+          @if (sprintForm.get('endDate')?.hasError('required')) {
+            <mat-error>End date is required</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Is Closed (edit mode only) -->
+      @if (isEditMode) {
+        <mat-checkbox formControlName="isClosed" color="primary">
+          Mark Sprint as Closed
+        </mat-checkbox>
+      }
+
+      @if (sprintForm.hasError('dateRangeInvalid')) {
+        <div class="form-error">
+          End Date must be on or after Start Date.
+        </div>
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button (click)="onCancel()">Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      [disabled]="sprintForm.invalid"
+      (click)="onSave()">
+      Save
+    </button>
+  </mat-dialog-actions>
+</div>

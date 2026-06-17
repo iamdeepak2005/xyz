@@ -1,0 +1,100 @@
+.list-page {
+  padding: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.filter-actions-row {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search-bar {
+  width: 100%;
+  max-width: 300px;
+}
+
+.filter-dropdown {
+  width: 180px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+  }
+}
+
+.table-card {
+  border-radius: 16px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #ffffff !important;
+  overflow: hidden;
+}
+
+.card-content {
+  padding: 0 !important;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+
+  .font-semibold {
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+}
+
+.origin-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &.auto {
+    background: #f3e8ff;
+    color: #7e22ce;
+  }
+
+  &.manual {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+}
+
+.actions-header {
+  text-align: right !important;
+  padding-right: 24px !important;
+}
+
+.actions-cell {
+  text-align: right;
+  padding-right: 16px !important;
+  white-space: nowrap;
+
+  button {
+    margin-left: 4px;
+  }
+}
+
+.table-paginator {
+  border-top: 1px solid #e5e7eb;
+}
+
+.new-btn {
+  font-weight: 600;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

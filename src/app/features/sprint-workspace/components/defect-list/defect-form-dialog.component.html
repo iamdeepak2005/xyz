@@ -1,0 +1,43 @@
+<div class="defect-form-dialog">
+  <h2 mat-dialog-title class="dialog-title">{{ isEditMode ? 'Edit Defect' : 'Log Defect' }}</h2>
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="defectForm" class="form-container">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. App crashes when clicking export button" />
+        @if (defectForm.get('title')?.hasError('required')) { <mat-error>Title is required</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" rows="4" placeholder="Detail the bug behaviour, steps to reproduce, and actual vs expected results"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Severity</mat-label>
+        <mat-select formControlName="severity">
+          <mat-option value="Critical">Critical</mat-option>
+          <mat-option value="High">High</mat-option>
+          <mat-option value="Medium">Medium</mat-option>
+          <mat-option value="Low">Low</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (isEditMode) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="Open">Open</mat-option>
+            <mat-option value="In Progress">In Progress</mat-option>
+            <mat-option value="Resolved">Resolved</mat-option>
+            <mat-option value="Closed">Closed</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Cancel</button>
+    <button mat-flat-button color="primary" [disabled]="defectForm.invalid" (click)="onSave()">Save</button>
+  </mat-dialog-actions>
+</div>

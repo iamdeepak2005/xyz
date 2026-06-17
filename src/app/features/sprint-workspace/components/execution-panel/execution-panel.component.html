@@ -1,0 +1,121 @@
+<div class="list-page animate-fade-in">
+  <app-page-header title="Execution Panel" subtitle="Execute test runs and capture validation results">
+  </app-page-header>
+
+  <!-- Bulk Actions Row -->
+  @if (selection.hasValue()) {
+    <div class="bulk-actions-bar animate-fade-in">
+      <span class="selection-count">{{ selection.selected.length }} selected</span>
+      <div class="bulk-buttons">
+        <button mat-flat-button class="bulk-pass" (click)="bulkUpdateStatus('Passed')">
+          <mat-icon>check_circle</mat-icon> Pass Selected
+        </button>
+        <button mat-flat-button class="bulk-fail" (click)="bulkUpdateStatus('Failed')">
+          <mat-icon>cancel</mat-icon> Fail Selected
+        </button>
+        <button mat-flat-button class="bulk-block" (click)="bulkUpdateStatus('Blocked')">
+          <mat-icon>block</mat-icon> Block Selected
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="table-actions-row">
+    <app-search-input placeholder="Search test cases..." (valueChange)="onSearchChange($event)" class="search-bar" />
+  </div>
+
+  <mat-card appearance="outlined" class="table-card">
+    <mat-card-content class="card-content">
+      @if (executionService.isLoading() && dataSource.data.length === 0) {
+        <app-loading-skeleton type="table" [count]="5" />
+      } @else {
+        <div [hidden]="dataSource.data.length === 0" class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort class="data-table">
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef class="checkbox-col">
+                <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                              [checked]="selection.hasValue() && isAllSelected()"
+                              [indeterminate]="selection.hasValue() && !isAllSelected()">
+                </mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let row" class="checkbox-col">
+                <mat-checkbox (click)="$event.stopPropagation()"
+                              (change)="$event ? selection.toggle(row) : null"
+                              [checked]="selection.isSelected(row)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- ID Column -->
+            <ng-container matColumnDef="testCaseCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+              <td mat-cell *matCellDef="let row">{{ row.testCaseCode }}</td>
+            </ng-container>
+
+            <!-- Title Column -->
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Test Case</th>
+              <td mat-cell *matCellDef="let row" class="font-semibold">{{ row.title }}</td>
+            </ng-container>
+
+            <!-- Status Select Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Run Status</th>
+              <td mat-cell *matCellDef="let row" class="status-cell">
+                <mat-form-field appearance="outline" class="inline-select">
+                  <mat-select [value]="row.status" (selectionChange)="onStatusChange(row, $event.value)">
+                    <mat-option value="Not Executed">Not Executed</mat-option>
+                    <mat-option value="Passed">Passed</mat-option>
+                    <mat-option value="Failed">Failed</mat-option>
+                    <mat-option value="Blocked">Blocked</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Remarks Column -->
+            <ng-container matColumnDef="remarks">
+              <th mat-header-cell *matHeaderCellDef>Remarks</th>
+              <td mat-cell *matCellDef="let row" class="remarks-cell">
+                <input matInput [(ngModel)]="row.remarks" (blur)="onRemarksBlur(row)" placeholder="Enter remarks..." class="remarks-input" />
+              </td>
+            </ng-container>
+
+            <!-- Executed By Column -->
+            <ng-container matColumnDef="executedBy">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Executed By</th>
+              <td mat-cell *matCellDef="let row">{{ row.executedBy || '—' }}</td>
+            </ng-container>
+
+            <!-- Date Column -->
+            <ng-container matColumnDef="executedAt">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Executed At</th>
+              <td mat-cell *matCellDef="let row">{{ row.executedAt | date:'short' }}</td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+              <td mat-cell *matCellDef="let row" class="actions-cell">
+                <button mat-icon-button color="primary" (click)="viewHistory(row)" matTooltip="Execution History">
+                  <mat-icon>history</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="selection.toggle(row)"></tr>
+          </table>
+          <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" showFirstLastButtons class="table-paginator" />
+        </div>
+
+        @if (!executionService.isLoading() && dataSource.data.length === 0) {
+          <app-empty-state icon="play_circle_outline" title="No Test Cases to Execute"
+            description="Make sure you have created test cases and selected a valid sprint context.">
+          </app-empty-state>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

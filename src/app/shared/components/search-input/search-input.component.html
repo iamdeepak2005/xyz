@@ -1,0 +1,15 @@
+<div class="search-input-wrapper">
+  <mat-icon class="search-icon">search</mat-icon>
+  <input
+    type="text"
+    [placeholder]="placeholder"
+    [(ngModel)]="value"
+    (ngModelChange)="onValueChange($event)"
+    class="search-input"
+  />
+  @if (value) {
+    <button mat-icon-button class="clear-btn" (click)="clearSearch()">
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+</div>
