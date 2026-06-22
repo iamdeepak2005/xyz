@@ -78,14 +78,13 @@
   color: #6B7280;
 }
 
-.hint-text {
-  color: #9CA3AF;
-  font-size: 13px;
-  font-style: italic;
-  margin: 0;
-}
-
-.feature-module-hint {
-  color: #9CA3AF;
-  font-size: 12px;
+.preload-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: #6b7280;
+  font-size: 14px;
 }

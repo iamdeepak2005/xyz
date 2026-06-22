@@ -3,116 +3,161 @@
     {{ isEditMode ? 'Edit Sprint' : 'New Sprint' }}
   </h2>
   <mat-dialog-content class="dialog-content">
-    <form [formGroup]="sprintForm" class="form-container">
-      <!-- Name -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Sprint Name</mat-label>
-        <input matInput formControlName="name" placeholder="e.g. Sprint 1, Q2 Release" />
-        @if (sprintForm.get('name')?.hasError('required')) {
-          <mat-error>Name is required</mat-error>
-        }
-      </mat-form-field>
-
-      <!-- Goal -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Sprint Goal</mat-label>
-        <textarea matInput formControlName="goal" rows="2" placeholder="e.g. Complete authentication module"></textarea>
-      </mat-form-field>
-
-      <!-- Date Range Group -->
-      <div class="row">
-        <!-- Start Date -->
-        <mat-form-field appearance="outline">
-          <mat-label>Start Date</mat-label>
-          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
-          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
-          <mat-datepicker #startPicker></mat-datepicker>
-          @if (sprintForm.get('startDate')?.hasError('required')) {
-            <mat-error>Start date is required</mat-error>
-          }
-        </mat-form-field>
-
-        <!-- End Date -->
-        <mat-form-field appearance="outline">
-          <mat-label>End Date</mat-label>
-          <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
-          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
-          <mat-datepicker #endPicker></mat-datepicker>
-          @if (sprintForm.get('endDate')?.hasError('required')) {
-            <mat-error>End date is required</mat-error>
-          }
-        </mat-form-field>
+    @if (isPreloading()) {
+      <div class="preload-spinner">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Loading sprint data...</span>
       </div>
-
-      <!-- Is Closed (edit mode only) -->
-      @if (isEditMode) {
-        <mat-checkbox formControlName="isClosed" color="primary">
-          Mark Sprint as Closed
-        </mat-checkbox>
-      }
-
-      @if (sprintForm.hasError('dateRangeInvalid')) {
-        <div class="form-error">
-          End Date must be on or after Start Date.
-        </div>
-      }
-
-      <mat-divider class="section-divider" />
-
-      <!-- Module Assignment -->
-      <div class="assignment-section">
-        <h3 class="section-title">
-          <mat-icon class="section-icon">view_module</mat-icon>
-          Assign Modules
-        </h3>
+    } @else {
+      <form [formGroup]="sprintForm" class="form-container">
+        <!-- Name -->
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Select Modules</mat-label>
-          <mat-select
-            multiple
-            [value]="selectedModuleIds()"
-            (selectionChange)="onModuleSelectionChange($event.value)">
-            @for (mod of moduleService.modules(); track mod.id) {
-              <mat-option [value]="mod.id">{{ mod.name }}</mat-option>
-            }
-          </mat-select>
-          <mat-hint>{{ selectedModuleIds().length }} module(s) selected</mat-hint>
+          <mat-label>Sprint Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Sprint 1, Q2 Release" />
+          @if (sprintForm.get('name')?.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+          }
         </mat-form-field>
-      </div>
 
-      <!-- Feature Assignment -->
-      <div class="assignment-section">
-        <h3 class="section-title">
-          <mat-icon class="section-icon">featured_play_list</mat-icon>
-          Assign Features
-        </h3>
-        @if (selectedModuleIds().length === 0) {
-          <p class="hint-text">Select at least one module first to see available features.</p>
-        } @else {
+        <!-- Goal -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Sprint Goal</mat-label>
+          <textarea matInput formControlName="goal" rows="2" placeholder="e.g. Complete authentication module"></textarea>
+        </mat-form-field>
+
+        <!-- Date Range Group -->
+        <div class="row">
+          <!-- Start Date -->
+          <mat-form-field appearance="outline">
+            <mat-label>Start Date</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            @if (sprintForm.get('startDate')?.hasError('required')) {
+              <mat-error>Start date is required</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- End Date -->
+          <mat-form-field appearance="outline">
+            <mat-label>End Date</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+            @if (sprintForm.get('endDate')?.hasError('required')) {
+              <mat-error>End date is required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Is Closed (edit mode only) -->
+        @if (isEditMode) {
+          <mat-checkbox formControlName="isClosed" color="primary">
+            Mark Sprint as Closed
+          </mat-checkbox>
+        }
+
+        @if (sprintForm.hasError('dateRangeInvalid')) {
+          <div class="form-error">
+            End Date must be on or after Start Date.
+          </div>
+        }
+
+        <!-- Members Multi-Select -->
+        <div class="assignment-section">
+          <h3 class="section-title">
+            <mat-icon class="section-icon">group</mat-icon>
+            Team Members
+          </h3>
           <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Select Features</mat-label>
-            <mat-select
-              multiple
-              [value]="selectedFeatureIds()"
-              (selectionChange)="onFeatureSelectionChange($event.value)">
-              @for (feature of availableFeatures(); track feature.id) {
-                <mat-option [value]="feature.id">
-                  {{ feature.name }}
-                  <span class="feature-module-hint"> — {{ getModuleName(feature.moduleId) }}</span>
-                </mat-option>
+            <mat-label>Select Members</mat-label>
+            <mat-select formControlName="memberIds" multiple placeholder="Assign team members">
+              @for (member of workspaceService.members(); track member.userId) {
+                <mat-option [value]="member.userId">{{ member.name }}</mat-option>
               }
             </mat-select>
-            <mat-hint>{{ selectedFeatureIds().length }} feature(s) selected</mat-hint>
+            <mat-hint>{{ sprintForm.get('memberIds')?.value?.length || 0 }} member(s) selected</mat-hint>
           </mat-form-field>
-        }
-      </div>
-    </form>
+        </div>
+
+        <mat-divider class="section-divider" />
+
+        <!-- Module Assignment -->
+        <div class="assignment-section">
+          <h3 class="section-title">
+            <mat-icon class="section-icon">view_module</mat-icon>
+            Assign Modules
+          </h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Modules</mat-label>
+            <mat-select
+              multiple
+              [value]="selectedModuleIds()"
+              (selectionChange)="onModuleSelectionChange($event.value)">
+              @for (mod of moduleService.modules(); track mod.id) {
+                <mat-option [value]="mod.id">{{ mod.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ selectedModuleIds().length }} module(s) selected</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <!-- Feature Assignment -->
+        <div class="assignment-section">
+          <h3 class="section-title">
+            <mat-icon class="section-icon">featured_play_list</mat-icon>
+            Assign Features
+          </h3>
+          @if (selectedModuleIds().length === 0) {
+            <p class="hint-text">Select at least one module first to see available features.</p>
+          } @else {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Select Features</mat-label>
+              <mat-select
+                multiple
+                [value]="selectedFeatureIds()"
+                (selectionChange)="onFeatureSelectionChange($event.value)">
+                @for (feature of availableFeatures(); track feature.id) {
+                  <mat-option [value]="feature.id">
+                    {{ feature.name }}
+                    <span class="feature-module-hint"> — {{ getModuleName(feature.moduleId) }}</span>
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-hint>{{ selectedFeatureIds().length }} feature(s) selected</mat-hint>
+            </mat-form-field>
+          }
+        </div>
+
+        <mat-divider class="section-divider" />
+
+        <!-- Lead Dropdown -->
+        <div class="assignment-section">
+          <h3 class="section-title">
+            <mat-icon class="section-icon">person</mat-icon>
+            Sprint Lead
+          </h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Lead</mat-label>
+            <mat-select formControlName="leadId" placeholder="Assign a sprint lead">
+              @for (member of workspaceService.members(); track member.userId) {
+                <mat-option [value]="member.userId">{{ member.name }} ({{ member.email }})</mat-option>
+              }
+            </mat-select>
+            @if (sprintForm.get('leadId')?.hasError('required')) {
+              <mat-error>Lead is required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </form>
+    }
   </mat-dialog-content>
   <mat-dialog-actions class="dialog-actions">
     <button mat-stroked-button (click)="onCancel()">Cancel</button>
     <button
       mat-flat-button
       color="primary"
-      [disabled]="sprintForm.invalid"
+      [disabled]="sprintForm.invalid || isPreloading()"
       (click)="onSave()">
       Save
     </button>

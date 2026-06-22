@@ -13,6 +13,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatMenuModule } from '@angular/material/menu';
 
 import { DefectService } from '@core/services/defect.service';
+import { WorkspaceService } from '@core/services/workspace.service';
 import { Defect, DefectStatus } from '@core/models';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header';
 import { SearchInputComponent } from '@shared/components/search-input/search-input';
@@ -38,9 +39,10 @@ import { DefectFormDialogComponent, DefectFormDialogData } from './defect-form-d
 })
 export class DefectListComponent implements OnInit {
   protected readonly defectService = inject(DefectService);
+  protected readonly workspaceService = inject(WorkspaceService);
   private readonly dialog = inject(MatDialog);
 
-  protected displayedColumns = ['defectNumber', 'title', 'severity', 'status', 'createdBy', 'createdAt', 'actions'];
+  protected displayedColumns = ['defectNumber', 'title', 'severity', 'status', 'assignedToName', 'createdBy', 'createdAt', 'actions'];
   protected dataSource = new MatTableDataSource<Defect>([]);
 
   protected selectedSeverity = signal<string | undefined>(undefined);
@@ -54,6 +56,7 @@ export class DefectListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.workspaceService.loadMembers();
     this.loadFilteredDefects();
   }
 

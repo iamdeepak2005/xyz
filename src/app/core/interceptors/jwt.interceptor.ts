@@ -10,11 +10,16 @@ export const jwtInterceptor: HttpInterceptorFn = (
   const token = authService.token();
 
   if (token) {
-    const clonedReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const workspaceId = authService.workspaceId();
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+    };
+
+    if (workspaceId) {
+      headers['WorkspaceId'] = workspaceId.toString();
+    }
+
+    const clonedReq = req.clone({ setHeaders: headers });
     return next(clonedReq);
   }
 

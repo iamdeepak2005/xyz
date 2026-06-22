@@ -8,8 +8,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
+import { MatChipsModule } from '@angular/material/chips';
 
 import { SprintService } from '@core/services/sprint.service';
+import { WorkspaceService } from '@core/services/workspace.service';
 import { SprintModuleService } from '@core/services/sprint-module.service';
 import { SprintFeatureService } from '@core/services/sprint-feature.service';
 import { Sprint, CreateSprintModuleDto, CreateSprintFeatureDto } from '@core/models';
@@ -34,6 +36,7 @@ import { SprintFormDialogComponent, SprintFormDialogData } from './sprint-form-d
     MatCardModule,
     MatTooltipModule,
     MatDialogModule,
+    MatChipsModule,
     PageHeaderComponent,
     SearchInputComponent,
     EmptyStateComponent,
@@ -45,11 +48,12 @@ import { SprintFormDialogComponent, SprintFormDialogData } from './sprint-form-d
 })
 export class SprintListComponent implements OnInit {
   protected readonly sprintService = inject(SprintService);
+  protected readonly workspaceService = inject(WorkspaceService);
   private readonly sprintModuleService = inject(SprintModuleService);
   private readonly sprintFeatureService = inject(SprintFeatureService);
   private readonly dialog = inject(MatDialog);
 
-  protected displayedColumns: string[] = ['name', 'startDate', 'endDate', 'status', 'actions'];
+  protected displayedColumns: string[] = ['name', 'leadName', 'members', 'startDate', 'endDate', 'status', 'actions'];
   protected dataSource = new MatTableDataSource<Sprint>([]);
 
   @ViewChild(MatPaginator) set paginator(paginator: MatPaginator) {
@@ -72,6 +76,7 @@ export class SprintListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.workspaceService.loadMembers();
     this.sprintService.loadSprints();
   }
 
@@ -103,6 +108,7 @@ export class SprintListComponent implements OnInit {
           if (newSprint) {
             this.assignModulesAndFeatures(newSprint.id, moduleIds, featureIds);
           }
+          this.sprintService.loadSprints();
         });
       }
     });
@@ -138,6 +144,7 @@ export class SprintListComponent implements OnInit {
             initialModuleIds, newModuleIds,
             initialFeatureIds, newFeatureIds
           );
+          this.sprintService.loadSprints();
         });
       }
     });

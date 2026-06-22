@@ -1,15 +1,17 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap, catchError, of } from 'rxjs';
+import { tap, catchError, of, Observable } from 'rxjs';
 import { environment } from '@environments/environment';
 import { API_ENDPOINTS } from '@core/constants/api-endpoints';
 import { Feature, CreateFeatureDto, UpdateFeatureDto } from '@core/models';
 import { NotificationService } from '@core/services/notification.service';
+import { AuthService } from '@core/auth/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class FeatureService {
   private readonly http = inject(HttpClient);
   private readonly notification = inject(NotificationService);
+  private readonly auth = inject(AuthService);
 
   // State signals
   private readonly _features = signal<Feature[]>([]);
@@ -40,6 +42,20 @@ export class FeatureService {
         return of([]);
       })
     ).subscribe(() => this._isLoading.set(false));
+  }
+
+  /** Load single feature for edit preload (workspace-scoped) */
+  loadFeatureById(id: number): Observable<Feature> {
+    const wsId = this.auth.workspaceId() || 0;
+    return this.http.get<Feature>(
+      `${environment.apiBaseUrl}${API_ENDPOINTS.FEATURES.BY_ID_WORKSPACE(id, wsId)}`
+    ).pipe(
+      catchError(error => {
+        const msg = error.error?.message || 'Failed to load feature details';
+        this.notification.error(msg);
+        throw error;
+      })
+    );
   }
 
   createFeature(dto: CreateFeatureDto, callback?: () => void): void {

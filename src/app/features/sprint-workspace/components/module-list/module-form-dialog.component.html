@@ -3,33 +3,64 @@
     {{ isEditMode ? 'Edit Module' : 'New Module' }}
   </h2>
   <mat-dialog-content class="dialog-content">
-    <form [formGroup]="moduleForm" class="form-container">
-      <!-- Name -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Module Name</mat-label>
-        <input matInput formControlName="name" placeholder="e.g. Authentication, Billing, Dashboard" />
-        @if (moduleForm.get('name')?.hasError('required')) {
-          <mat-error>Name is required</mat-error>
-        }
-      </mat-form-field>
+    @if (isPreloading()) {
+      <div class="preload-spinner">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Loading module data...</span>
+      </div>
+    } @else {
+      <form [formGroup]="moduleForm" class="form-container">
+        <!-- Name -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Module Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Authentication, Billing, Dashboard" />
+          @if (moduleForm.get('name')?.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+          }
+        </mat-form-field>
 
-      <!-- Description -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Description</mat-label>
-        <textarea
-          matInput
-          formControlName="description"
-          placeholder="Describe the scope or purpose of this module"
-          rows="3"></textarea>
-      </mat-form-field>
-    </form>
+        <!-- Description -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description</mat-label>
+          <textarea
+            matInput
+            formControlName="description"
+            placeholder="Describe the scope or purpose of this module"
+            rows="3"></textarea>
+        </mat-form-field>
+
+        <!-- Owner Dropdown -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Owner</mat-label>
+          <mat-select formControlName="ownerId" placeholder="Select module owner">
+            @for (member of workspaceService.members(); track member.userId) {
+              <mat-option [value]="member.userId">{{ member.name }} ({{ member.email }})</mat-option>
+            }
+          </mat-select>
+          @if (moduleForm.get('ownerId')?.hasError('required')) {
+            <mat-error>Owner is required</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Members Multi-Select -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Members</mat-label>
+          <mat-select formControlName="memberIds" multiple placeholder="Select team members">
+            @for (member of workspaceService.members(); track member.userId) {
+              <mat-option [value]="member.userId">{{ member.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ moduleForm.get('memberIds')?.value?.length || 0 }} member(s) selected</mat-hint>
+        </mat-form-field>
+      </form>
+    }
   </mat-dialog-content>
   <mat-dialog-actions class="dialog-actions">
     <button mat-stroked-button (click)="onCancel()">Cancel</button>
     <button
       mat-flat-button
       color="primary"
-      [disabled]="moduleForm.invalid"
+      [disabled]="moduleForm.invalid || isPreloading()"
       (click)="onSave()">
       Save
     </button>

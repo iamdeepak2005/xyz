@@ -8,10 +8,12 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
-import { Sprint } from '@core/models';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Sprint, SprintEditData } from '@core/models';
+import { SprintService } from '@core/services/sprint.service';
+import { WorkspaceService } from '@core/services/workspace.service';
 import { ModuleService } from '@core/services/module.service';
 import { FeatureService } from '@core/services/feature.service';
 import { SprintModuleService } from '@core/services/sprint-module.service';
@@ -34,21 +36,24 @@ export interface SprintFormDialogData {
     MatCheckboxModule,
     MatButtonModule,
     MatSelectModule,
-    MatChipsModule,
     MatIconModule,
-    MatDividerModule
+    MatDividerModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './sprint-form-dialog.component.html',
   styleUrls: ['./sprint-form-dialog.component.scss']
 })
 export class SprintFormDialogComponent implements OnInit {
+  protected readonly workspaceService = inject(WorkspaceService);
   protected readonly moduleService = inject(ModuleService);
   protected readonly featureService = inject(FeatureService);
+  private readonly sprintService = inject(SprintService);
   private readonly sprintModuleService = inject(SprintModuleService);
   private readonly sprintFeatureService = inject(SprintFeatureService);
 
   protected sprintForm!: FormGroup;
   protected isEditMode = false;
+  protected isPreloading = signal(false);
 
   // Assignment state
   protected selectedModuleIds = signal<number[]>([]);
@@ -74,26 +79,45 @@ export class SprintFormDialogComponent implements OnInit {
     this.isEditMode = !!this.data?.sprint;
     this.initForm();
 
+    // Load workspace members for dropdowns
+    this.workspaceService.loadMembers();
     // Load all modules and features for the selector
     this.moduleService.loadModules();
     this.featureService.loadFeatures();
 
-    // In edit mode, load existing assignments
+    // In edit mode, fetch full sprint data for preload and load existing assignments
     if (this.isEditMode && this.data.sprint) {
       const sprintId = this.data.sprint.id;
+      this.isPreloading.set(true);
 
+      // Load sprint modules/features
       this.sprintModuleService.loadBySprintId(sprintId);
       this.sprintFeatureService.loadBySprintId(sprintId);
 
-      // Wait a tick for data to load, then seed selections
-      setTimeout(() => {
-        const assignedModuleIds = this.sprintModuleService.sprintModules().map(sm => sm.moduleId);
-        const assignedFeatureIds = this.sprintFeatureService.sprintFeatures().map(sf => sf.featureId);
-        this.selectedModuleIds.set([...assignedModuleIds]);
-        this.selectedFeatureIds.set([...assignedFeatureIds]);
-        this.initialModuleIds = [...assignedModuleIds];
-        this.initialFeatureIds = [...assignedFeatureIds];
-      }, 800);
+      this.sprintService.loadSprintById(sprintId).subscribe({
+        next: (editData: SprintEditData) => {
+          this.sprintForm.patchValue({
+            name: editData.name,
+            goal: editData.goal || '',
+            leadId: editData.leadId,
+            memberIds: editData.memberIds || []
+          });
+
+          // Wait a tick for assignments to be fetched, then seed selections
+          setTimeout(() => {
+            const assignedModuleIds = this.sprintModuleService.sprintModules().map(sm => sm.moduleId);
+            const assignedFeatureIds = this.sprintFeatureService.sprintFeatures().map(sf => sf.featureId);
+            this.selectedModuleIds.set([...assignedModuleIds]);
+            this.selectedFeatureIds.set([...assignedFeatureIds]);
+            this.initialModuleIds = [...assignedModuleIds];
+            this.initialFeatureIds = [...assignedFeatureIds];
+            this.isPreloading.set(false);
+          }, 400);
+        },
+        error: () => {
+          this.isPreloading.set(false);
+        }
+      });
     }
   }
 
@@ -104,7 +128,9 @@ export class SprintFormDialogComponent implements OnInit {
       goal: [sprint?.goal || ''],
       startDate: [sprint?.startDate ? new Date(sprint.startDate) : '', Validators.required],
       endDate: [sprint?.endDate ? new Date(sprint.endDate) : '', Validators.required],
-      isClosed: [sprint?.isClosed || false]
+      isClosed: [sprint?.isClosed || false],
+      leadId: [sprint?.leadId || '', Validators.required],
+      memberIds: [[] as number[]]
     }, {
       validators: this.dateRangeValidator
     });
@@ -130,6 +156,20 @@ export class SprintFormDialogComponent implements OnInit {
       return feature && moduleIds.includes(feature.moduleId);
     });
     this.selectedFeatureIds.set(validFeatures);
+
+    // Automatically map/select memberIds from these modules
+    const currentMemberIds: number[] = this.sprintForm.get('memberIds')?.value || [];
+    const allModuleMemberIds = new Set<number>();
+    moduleIds.forEach(mId => {
+      const membersStr = localStorage.getItem(`module_members_${mId}`);
+      if (membersStr) {
+        const mIds: number[] = JSON.parse(membersStr);
+        mIds.forEach(id => allModuleMemberIds.add(id));
+      }
+    });
+
+    const mergedMemberIds = Array.from(new Set([...currentMemberIds, ...allModuleMemberIds]));
+    this.sprintForm.patchValue({ memberIds: mergedMemberIds });
   }
 
   protected onFeatureSelectionChange(featureIds: number[]): void {
@@ -169,6 +209,8 @@ export class SprintFormDialogComponent implements OnInit {
       goal: formVal.goal || null,
       startDate: formatDate(formVal.startDate),
       endDate: formatDate(formVal.endDate),
+      leadId: formVal.leadId,
+      memberIds: formVal.memberIds || [],
     };
 
     // Include isClosed only for updates

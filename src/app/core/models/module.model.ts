@@ -1,23 +1,37 @@
 // ============================================================================
-// Module Model — aligned with backend response
-// Modules are now independent entities (not tied to a single sprint).
-// Sprint ↔ Module mapping is handled via SprintModules junction table.
+// Module Model — aligned with workspace-based backend response
 // ============================================================================
 
 export interface Module {
   id: number;
   name: string;
   description?: string;
-  createdAt: string;
+  ownerId?: number;
+  ownerName?: string;
+  members?: { userId: number; name: string }[];
+  createdAt?: string;
   updatedAt?: string;
+}
+
+// Edit preload response (GET /api/modules/{id}/workspace/{workspaceId})
+export interface ModuleEditData {
+  id: number;
+  name: string;
+  description?: string;
+  ownerId: number;
+  memberIds: number[];
 }
 
 export interface CreateModuleDto {
   name: string;
   description?: string;
+  ownerId: number;
+  memberIds: number[];
 }
 
 export interface UpdateModuleDto {
   name?: string;
   description?: string;
+  ownerId?: number;
+  memberIds?: number[];
 }

@@ -14,7 +14,12 @@
           <div class="brand-icon">
             <mat-icon>verified</mat-icon>
           </div>
-          <span class="brand-name">QA Platform</span>
+          <div class="brand-text">
+            <span class="brand-name">QA Platform</span>
+            @if (auth.workspaceName()) {
+              <span class="workspace-label">{{ auth.workspaceName() }}</span>
+            }
+          </div>
         </div>
       } @else {
         <div class="brand-icon collapsed-icon">
@@ -182,6 +187,10 @@
           <span>Settings</span>
         </button>
         <mat-divider />
+        <button mat-menu-item (click)="switchWorkspace()">
+          <mat-icon>swap_horiz</mat-icon>
+          <span>Switch Workspace</span>
+        </button>
         <button mat-menu-item (click)="auth.logout()">
           <mat-icon>logout</mat-icon>
           <span>Sign Out</span>

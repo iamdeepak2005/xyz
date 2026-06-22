@@ -10,10 +10,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatChipsModule } from '@angular/material/chips';
 
 import { ModuleService } from '@core/services/module.service';
 import { SprintService } from '@core/services/sprint.service';
 import { SprintModuleService } from '@core/services/sprint-module.service';
+import { WorkspaceService } from '@core/services/workspace.service';
 import { Module, CreateSprintModuleDto } from '@core/models';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header';
 import { SearchInputComponent } from '@shared/components/search-input/search-input';
@@ -38,6 +40,7 @@ import { AssignSprintDialogComponent, AssignSprintDialogData } from './assign-sp
     MatDialogModule,
     MatSelectModule,
     MatFormFieldModule,
+    MatChipsModule,
     PageHeaderComponent,
     SearchInputComponent,
     EmptyStateComponent,
@@ -50,9 +53,10 @@ export class ModuleListComponent implements OnInit {
   protected readonly moduleService = inject(ModuleService);
   protected readonly sprintService = inject(SprintService);
   protected readonly sprintModuleService = inject(SprintModuleService);
+  protected readonly workspaceService = inject(WorkspaceService);
   private readonly dialog = inject(MatDialog);
 
-  protected displayedColumns: string[] = ['name', 'description', 'actions'];
+  protected displayedColumns: string[] = ['name', 'description', 'ownerName', 'members', 'actions'];
   protected dataSource = new MatTableDataSource<Module>([]);
 
   @ViewChild(MatPaginator) set paginator(paginator: MatPaginator) {
@@ -75,9 +79,11 @@ export class ModuleListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Load workspace members
+    this.workspaceService.loadMembers();
     // Load sprints for assignment dialog
     this.sprintService.loadSprints();
-    // Load all modules (user-scoped on backend)
+    // Load all modules (workspace-scoped on backend)
     this.moduleService.loadModules();
   }
 
@@ -163,5 +169,10 @@ export class ModuleListComponent implements OnInit {
         this.moduleService.deleteModule(module.id);
       }
     });
+  }
+
+  protected getMemberNames(module: Module): string {
+    if (!module.members || module.members.length === 0) return '—';
+    return module.members.map(m => m.name).join(', ');
   }
 }

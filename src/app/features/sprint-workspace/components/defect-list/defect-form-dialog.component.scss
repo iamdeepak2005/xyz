@@ -33,3 +33,14 @@
   margin-top: 24px;
   padding: 0 !important;
 }
+
+.preload-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: #6b7280;
+  font-size: 14px;
+}

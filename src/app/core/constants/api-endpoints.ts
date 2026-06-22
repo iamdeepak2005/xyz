@@ -1,13 +1,20 @@
 // ============================================================================
-// API Endpoints — Central registry (aligned with backend Swagger spec)
+// API Endpoints — Central registry (aligned with workspace-based backend)
 // ============================================================================
 
 export const API_ENDPOINTS = {
   // Auth
   AUTH: {
     LOGIN: '/api/Auth/login',
-    REGISTER: '/api/Auth/register',       // TODO: Not yet in backend Swagger — kept for future
-    ME: '/api/Auth/me',                   // TODO: Not yet in backend Swagger — kept for future
+    REGISTER: '/api/Auth/register',
+    ME: '/api/Auth/me',
+  },
+
+  // Workspaces
+  WORKSPACES: {
+    BASE: '/api/workspaces',
+    MEMBERS: (workspaceId: number) => `/api/workspaces/${workspaceId}/members`,
+    ADD_MEMBER: (workspaceId: number) => `/api/workspaces/${workspaceId}/members`,
   },
 
   // Dashboard
@@ -18,30 +25,30 @@ export const API_ENDPOINTS = {
     RECENT_DEFECTS: '/api/Dashboard/recent-defects',
   },
 
-  // Sprints
+  // Sprints (workspace-scoped)
   SPRINTS: {
-    BASE: '/api/Sprints',
-    BY_ID: (id: number) => `/api/Sprints/${id}`,
+    BASE: (workspaceId: number) => `/api/sprints/workspace/${workspaceId}`,
+    BY_ID: (id: number, workspaceId: number) => `/api/sprints/${id}/workspace/${workspaceId}`,
   },
 
-  // SprintModules — many-to-many Sprint ↔ Module mapping
+  // SprintModules — many-to-many Sprint ↔ Module mapping (legacy)
   SPRINT_MODULES: {
     BASE: '/api/SprintModules',
     BY_SPRINT: (sprintId: number) => `/api/SprintModules/sprint/${sprintId}`,
     BY_ID: (id: number) => `/api/SprintModules/${id}`,
   },
 
-  // SprintFeatures — many-to-many Sprint ↔ Feature mapping
+  // SprintFeatures — many-to-many Sprint ↔ Feature mapping (legacy)
   SPRINT_FEATURES: {
     BASE: '/api/SprintFeatures',
     BY_SPRINT: (sprintId: number) => `/api/SprintFeatures/sprint/${sprintId}`,
     BY_ID: (id: number) => `/api/SprintFeatures/${id}`,
   },
 
-  // Modules (now independent entities, not tied to a sprint)
+  // Modules (workspace-scoped)
   MODULES: {
-    BASE: '/api/Modules',
-    BY_ID: (id: number) => `/api/Modules/${id}`,
+    BASE: (workspaceId: number) => `/api/modules/workspace/${workspaceId}`,
+    BY_ID: (id: number, workspaceId: number) => `/api/modules/${id}/workspace/${workspaceId}`,
   },
 
   // Features
@@ -49,6 +56,7 @@ export const API_ENDPOINTS = {
     BASE: '/api/Features',
     BY_ID: (id: number) => `/api/Features/${id}`,
     BY_MODULE: (moduleId: number) => `/api/Features/module/${moduleId}`,
+    BY_ID_WORKSPACE: (id: number, workspaceId: number) => `/api/features/${id}/workspace/${workspaceId}`,
   },
 
   // Test Cases
@@ -58,7 +66,7 @@ export const API_ENDPOINTS = {
     BY_FEATURE: (featureId: number) => `/api/TestCases/feature/${featureId}`,
   },
 
-  // Test Executions (was /api/Executions — fixed to match backend)
+  // Test Executions
   TEST_EXECUTIONS: {
     BASE: '/api/TestExecutions',
     BY_ID: (id: number) => `/api/TestExecutions/${id}`,
@@ -67,17 +75,9 @@ export const API_ENDPOINTS = {
 
   // Defects
   DEFECTS: {
-    BASE: '/api/Defects',
-    BY_ID: (id: number) => `/api/Defects/${id}`,
+    BASE: '/api/defects',
+    BY_ID: (id: number) => `/api/defects/${id}`,
     OPEN: '/api/Defects/open',
     BY_SEVERITY: (severity: string) => `/api/Defects/severity/${severity}`,
   },
-
-  // Reports — TODO: Not yet in backend Swagger
-  // REPORTS: {
-  //   SPRINT: '/api/Reports/sprint',
-  //   DEFECT: '/api/Reports/defect',
-  //   EXECUTION: '/api/Reports/execution',
-  //   MODULE: '/api/Reports/module',
-  // },
 } as const;

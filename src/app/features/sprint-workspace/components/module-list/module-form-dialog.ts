@@ -1,11 +1,15 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { Module } from '@core/models';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Module, ModuleEditData, WorkspaceMember } from '@core/models';
+import { ModuleService } from '@core/services/module.service';
+import { WorkspaceService } from '@core/services/workspace.service';
 
 export interface ModuleFormDialogData {
   module?: Module;
@@ -20,14 +24,20 @@ export interface ModuleFormDialogData {
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
-    MatButtonModule
+    MatSelectModule,
+    MatButtonModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './module-form-dialog.component.html',
   styleUrls: ['./module-form-dialog.component.scss']
 })
 export class ModuleFormDialogComponent implements OnInit {
+  protected readonly workspaceService = inject(WorkspaceService);
+  private readonly moduleService = inject(ModuleService);
+
   protected moduleForm!: FormGroup;
   protected isEditMode = false;
+  protected isPreloading = signal(false);
 
   constructor(
     private readonly fb: FormBuilder,
@@ -38,6 +48,28 @@ export class ModuleFormDialogComponent implements OnInit {
   ngOnInit(): void {
     this.isEditMode = !!this.data?.module;
     this.initForm();
+
+    // Load workspace members for dropdowns
+    this.workspaceService.loadMembers();
+
+    // In edit mode, fetch full module data for preload
+    if (this.isEditMode && this.data.module) {
+      this.isPreloading.set(true);
+      this.moduleService.loadModuleById(this.data.module.id).subscribe({
+        next: (editData: ModuleEditData) => {
+          this.moduleForm.patchValue({
+            name: editData.name,
+            description: editData.description || '',
+            ownerId: editData.ownerId,
+            memberIds: editData.memberIds || []
+          });
+          this.isPreloading.set(false);
+        },
+        error: () => {
+          this.isPreloading.set(false);
+        }
+      });
+    }
   }
 
   private initForm(): void {
@@ -45,7 +77,9 @@ export class ModuleFormDialogComponent implements OnInit {
 
     this.moduleForm = this.fb.group({
       name: [module?.name || '', [Validators.required, Validators.minLength(2)]],
-      description: [module?.description || '']
+      description: [module?.description || ''],
+      ownerId: [module?.ownerId || '', Validators.required],
+      memberIds: [[] as number[]]
     });
   }
 

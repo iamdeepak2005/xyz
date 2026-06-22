@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, inject } from '@angular/core';
+import { Component, Inject, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -6,7 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ModuleService } from '@core/services/module.service';
+import { FeatureService } from '@core/services/feature.service';
 import { Feature } from '@core/models';
 
 export interface FeatureFormDialogData {
@@ -24,15 +26,19 @@ export interface FeatureFormDialogData {
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatButtonModule
+    MatButtonModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './feature-form-dialog.component.html',
   styleUrls: ['./feature-form-dialog.component.scss']
 })
 export class FeatureFormDialogComponent implements OnInit {
   protected readonly moduleService = inject(ModuleService);
+  private readonly featureService = inject(FeatureService);
+
   protected featureForm!: FormGroup;
   protected isEditMode = false;
+  protected isPreloading = signal(false);
 
   constructor(
     private readonly fb: FormBuilder,
@@ -45,6 +51,24 @@ export class FeatureFormDialogComponent implements OnInit {
     this.initForm();
     if (this.moduleService.modules().length === 0) {
       this.moduleService.loadModules();
+    }
+
+    // In edit mode, fetch full feature data for preload
+    if (this.isEditMode && this.data.feature) {
+      this.isPreloading.set(true);
+      this.featureService.loadFeatureById(this.data.feature.id).subscribe({
+        next: (feature: Feature) => {
+          this.featureForm.patchValue({
+            moduleId: feature.moduleId,
+            name: feature.name,
+            description: feature.description || ''
+          });
+          this.isPreloading.set(false);
+        },
+        error: () => {
+          this.isPreloading.set(false);
+        }
+      });
     }
   }
 

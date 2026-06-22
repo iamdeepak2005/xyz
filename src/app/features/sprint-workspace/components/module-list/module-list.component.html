@@ -36,6 +36,39 @@
               <td mat-cell *matCellDef="let module" class="desc-cell">{{ module.description || '—' }}</td>
             </ng-container>
 
+            <!-- Owner Column -->
+            <ng-container matColumnDef="ownerName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Owner</th>
+              <td mat-cell *matCellDef="let module">
+                @if (module.ownerName) {
+                  <span class="owner-tag">{{ module.ownerName }}</span>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+            </ng-container>
+
+            <!-- Members Column -->
+            <ng-container matColumnDef="members">
+              <th mat-header-cell *matHeaderCellDef>Members</th>
+              <td mat-cell *matCellDef="let module" class="members-cell">
+                @if (module.members && module.members.length > 0) {
+                  <div class="member-chips">
+                    @for (member of module.members; track member.userId; let i = $index) {
+                      @if (i < 3) {
+                        <span class="member-chip">{{ member.name }}</span>
+                      }
+                    }
+                    @if (module.members.length > 3) {
+                      <span class="member-chip more-chip">+{{ module.members.length - 3 }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+            </ng-container>
+
             <!-- Actions Column -->
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>

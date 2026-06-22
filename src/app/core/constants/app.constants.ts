@@ -11,6 +11,8 @@ export const APP_CONSTANTS = {
   STORAGE: {
     TOKEN: 'qa_auth_token',
     USER: 'qa_current_user',
+    WORKSPACE_ID: 'qa_workspace_id',
+    WORKSPACE_ROLE: 'qa_workspace_role',
     REMEMBER_ME: 'qa_remember_me',
     THEME: 'qa_theme_preference',
     SIDEBAR_COLLAPSED: 'qa_sidebar_collapsed',

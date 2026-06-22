@@ -1,0 +1,25 @@
+<div class="workspace-selector-dialog">
+  <h2 mat-dialog-title class="dialog-title">
+    <mat-icon class="title-icon">workspaces</mat-icon>
+    Select Workspace
+  </h2>
+  <mat-dialog-content class="dialog-content">
+    <p class="subtitle">Choose a workspace to continue</p>
+    <div class="workspace-list">
+      @for (ws of data.workspaces; track ws.id) {
+        <div class="workspace-card" (click)="selectWorkspace(ws)" role="button" tabindex="0" (keydown.enter)="selectWorkspace(ws)">
+          <div class="workspace-icon">
+            <mat-icon>business</mat-icon>
+          </div>
+          <div class="workspace-info">
+            <h3 class="workspace-name">{{ ws.name }}</h3>
+            @if (ws.description) {
+              <p class="workspace-desc">{{ ws.description }}</p>
+            }
+          </div>
+          <mat-icon class="arrow-icon">chevron_right</mat-icon>
+        </div>
+      }
+    </div>
+  </mat-dialog-content>
+</div>

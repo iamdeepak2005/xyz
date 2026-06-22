@@ -1,5 +1,5 @@
 // ============================================================================
-// Defect Model — aligned with backend response
+// Defect Model — aligned with workspace-based backend response
 // ============================================================================
 
 export type DefectSeverity = 'Critical' | 'High' | 'Medium' | 'Low';
@@ -7,12 +7,14 @@ export type DefectStatus = 'Open' | 'In Progress' | 'Resolved' | 'Closed';
 
 export interface Defect {
   id: number;
-  defectNumber: string;        // e.g. "BUG-20260613001"
+  defectNumber: string;        // e.g. "BUG-1001"
   title: string;
   description?: string;
   severity: DefectSeverity;
   status: DefectStatus;
   createdBy?: string;
+  assignedToUserId?: number;
+  assignedToName?: string;
   testExecutionId?: number;    // linked execution
   createdAt: string;
   updatedAt?: string;
@@ -22,7 +24,8 @@ export interface CreateDefectDto {
   title: string;
   description?: string;
   severity: string;
-  testExecutionId?: number;    // was `executionId` — renamed per swagger
+  assignedToUserId?: number;
+  testExecutionId?: number;
 }
 
 export interface UpdateDefectDto {
@@ -30,4 +33,5 @@ export interface UpdateDefectDto {
   description?: string;
   severity?: string;
   status?: string;
+  assignedToUserId?: number;
 }
